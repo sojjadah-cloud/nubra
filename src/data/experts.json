@@ -1,0 +1,458 @@
+[
+ {
+  "id": "sara-al-harthi",
+  "name": {
+   "ar": "د. سارة الحارثي",
+   "en": "Dr. Sara Al Harthi"
+  },
+  "title": {
+   "ar": "أستاذة مشاركة في الذكاء الاصطناعي",
+   "en": "Associate Professor of AI"
+  },
+  "city": {
+   "ar": "مسقط",
+   "en": "Muscat"
+  },
+  "field": "ai-and-data",
+  "years": 12,
+  "badges": {
+   "identity": true,
+   "qualification": true,
+   "experience": true
+  },
+  "available": true,
+  "bio": {
+   "ar": "باحثة في التعلم الآلي ومعالجة اللغة العربية، تساعد الفرق على بناء حلول ذكاء اصطناعي مسؤولة. ليست شخصًا حقيقيًا.",
+   "en": "A machine-learning and Arabic NLP researcher helping teams build responsible AI. Not a real person."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة ذكاء اصطناعي للفرق",
+     "en": "AI consultation for teams"
+    },
+    "minutes": 60,
+    "price": 25
+   },
+   {
+    "title": {
+     "ar": "محاضرة: مدخل التعلم الآلي",
+     "en": "Lecture: Introduction to Machine Learning"
+    },
+    "minutes": 90,
+    "price": 40
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 5,
+    "text": {
+     "ar": "شرح واضح وأمثلة عملية.",
+     "en": "Clear explanations and practical examples."
+    }
+   },
+   {
+    "stars": 5,
+    "text": {
+     "ar": "جلسة منظمة ومفيدة.",
+     "en": "An organised, useful session."
+    }
+   },
+   {
+    "stars": 4,
+    "text": {
+     "ar": "محتوى قوي، أتمنى وقتًا أطول للأسئلة.",
+     "en": "Strong content; wish for more Q&A time."
+    }
+   }
+  ]
+ },
+ {
+  "id": "khalid-al-balushi",
+  "name": {
+   "ar": "أ. خالد البلوشي",
+   "en": "Khalid Al Balushi"
+  },
+  "title": {
+   "ar": "مستشار استراتيجية وريادة أعمال",
+   "en": "Strategy & Entrepreneurship Consultant"
+  },
+  "city": {
+   "ar": "مسقط",
+   "en": "Muscat"
+  },
+  "field": "admin-leadership",
+  "years": 10,
+  "badges": {
+   "identity": true,
+   "qualification": true,
+   "experience": false
+  },
+  "available": true,
+  "bio": {
+   "ar": "مستشار يساعد الشركات الناشئة العُمانية على الاستراتيجية والتسويق الرقمي. ليس شخصًا حقيقيًا.",
+   "en": "A consultant helping Omani startups with strategy and digital marketing. Not a real person."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة استراتيجية شركة ناشئة",
+     "en": "Startup strategy consultation"
+    },
+    "minutes": 60,
+    "price": 20
+   },
+   {
+    "title": {
+     "ar": "محاضرة: التسويق الرقمي في الخليج",
+     "en": "Lecture: Digital Marketing in the Gulf"
+    },
+    "minutes": 75,
+    "price": 30
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 5,
+    "text": {
+     "ar": "نصائح عملية للسوق العُماني.",
+     "en": "Practical advice for the Omani market."
+    }
+   },
+   {
+    "stars": 4,
+    "text": {
+     "ar": "مفيد ومنظم.",
+     "en": "Useful and organised."
+    }
+   }
+  ]
+ },
+ {
+  "id": "mariam-al-hinai",
+  "name": {
+   "ar": "م. مريم الهنائي",
+   "en": "Eng. Mariam Al Hinai"
+  },
+  "title": {
+   "ar": "مهندسة أمن سيبراني",
+   "en": "Cybersecurity Engineer"
+  },
+  "city": {
+   "ar": "صحار",
+   "en": "Sohar"
+  },
+  "field": "cybersecurity",
+  "years": 8,
+  "badges": {
+   "identity": true,
+   "qualification": true,
+   "experience": true
+  },
+  "available": true,
+  "bio": {
+   "ar": "مهندسة أمن سيبراني تركز على حماية المنصات الرقمية وتوعية الفرق. ليست شخصًا حقيقيًا.",
+   "en": "A cybersecurity engineer focused on protecting digital platforms and team awareness. Not a real person."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة أمن منصة رقمية",
+     "en": "Digital platform security consultation"
+    },
+    "minutes": 60,
+    "price": 30
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 5,
+    "text": {
+     "ar": "دقيقة وواضحة في المخاطر.",
+     "en": "Precise and clear on risks."
+    }
+   },
+   {
+    "stars": 5,
+    "text": {
+     "ar": "خطة عملية قابلة للتنفيذ.",
+     "en": "A practical, actionable plan."
+    }
+   }
+  ]
+ },
+ {
+  "id": "yousuf-al-shukaili",
+  "name": {
+   "ar": "د. يوسف الشكيلي",
+   "en": "Dr. Yousuf Al Shukaili"
+  },
+  "title": {
+   "ar": "أستاذ الصحة العامة",
+   "en": "Professor of Public Health"
+  },
+  "city": {
+   "ar": "نزوى",
+   "en": "Nizwa"
+  },
+  "field": "health-safety",
+  "years": 15,
+  "badges": {
+   "identity": true,
+   "qualification": false,
+   "experience": false
+  },
+  "available": false,
+  "bio": {
+   "ar": "أكاديمي صحة عامة مهتم بالوقاية والتغذية المجتمعية. ليس شخصًا حقيقيًا، ولا يقدم استشارة طبية فردية.",
+   "en": "A public-health academic interested in prevention and community nutrition. Not a real person; no individual medical advice."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "محاضرة: أساسيات الصحة العامة",
+     "en": "Lecture: Public Health Fundamentals"
+    },
+    "minutes": 60,
+    "price": 18
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 4,
+    "text": {
+     "ar": "محاضرة تعليمية واضحة.",
+     "en": "A clear educational lecture."
+    }
+   }
+  ]
+ },
+ {
+  "id": "noura-al-ghafri",
+  "name": {
+   "ar": "أ. نورة الغافرية",
+   "en": "Noura Al Ghafri"
+  },
+  "title": {
+   "ar": "خبيرة مناهج وتعلم إلكتروني",
+   "en": "Curriculum & E-Learning Specialist"
+  },
+  "city": {
+   "ar": "صلالة",
+   "en": "Salalah"
+  },
+  "field": "education-youth",
+  "years": 9,
+  "badges": {
+   "identity": true,
+   "qualification": true,
+   "experience": true
+  },
+  "available": true,
+  "bio": {
+   "ar": "متخصصة في تصميم المناهج وتجربة التعلم الإلكتروني بالعربية والإنجليزية. ليست شخصًا حقيقيًا.",
+   "en": "A specialist in curriculum design and bilingual e-learning experience. Not a real person."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة تصميم دورة إلكترونية",
+     "en": "Online course design consultation"
+    },
+    "minutes": 45,
+    "price": 15
+   },
+   {
+    "title": {
+     "ar": "محاضرة: مناهج حديثة",
+     "en": "Lecture: Modern Curricula"
+    },
+    "minutes": 60,
+    "price": 22
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 5,
+    "text": {
+     "ar": "أفكار قابلة للتطبيق فورًا.",
+     "en": "Immediately applicable ideas."
+    }
+   },
+   {
+    "stars": 5,
+    "text": {
+     "ar": "فهم عميق للتعلم الإلكتروني.",
+     "en": "Deep e-learning understanding."
+    }
+   },
+   {
+    "stars": 5,
+    "text": {
+     "ar": "جلسة ممتازة.",
+     "en": "An excellent session."
+    }
+   }
+  ]
+ },
+ {
+  "id": "omar-al-riyami",
+  "name": {
+   "ar": "أ. عمر الريامي",
+   "en": "Omar Al Riyami"
+  },
+  "title": {
+   "ar": "مستشار قانون شركات",
+   "en": "Corporate Law Consultant"
+  },
+  "city": {
+   "ar": "مسقط",
+   "en": "Muscat"
+  },
+  "field": "law-compliance",
+  "years": 11,
+  "badges": {
+   "identity": true,
+   "qualification": true,
+   "experience": false
+  },
+  "available": true,
+  "bio": {
+   "ar": "محاضر قانون شركات وحوكمة. ليس شخصًا حقيقيًا، والمحتوى تعليمي لا استشارة قانونية ملزمة.",
+   "en": "A corporate-law and governance lecturer. Not a real person; content is educational, not binding legal advice."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "جلسة تعليمية: حوكمة الشركات",
+     "en": "Educational session: Corporate Governance"
+    },
+    "minutes": 60,
+    "price": 35
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 4,
+    "text": {
+     "ar": "شرح مبسط لموضوع معقد.",
+     "en": "A complex topic explained simply."
+    }
+   },
+   {
+    "stars": 5,
+    "text": {
+     "ar": "أمثلة خليجية مفيدة.",
+     "en": "Useful Gulf examples."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ahmed-al-hasani",
+  "name": {
+   "ar": "م. أحمد الحسني",
+   "en": "Eng. Ahmed Al Hasani"
+  },
+  "title": {
+   "ar": "مهندس طاقة واستدامة",
+   "en": "Energy & Sustainability Engineer"
+  },
+  "city": {
+   "ar": "عبري",
+   "en": "Ibri"
+  },
+  "field": "engineering-technical",
+  "years": 10,
+  "badges": {
+   "identity": false,
+   "qualification": false,
+   "experience": true
+  },
+  "available": true,
+  "bio": {
+   "ar": "مهندس طاقة متجددة يشارك خبرة مشاريع شمسية في عُمان. ليس شخصًا حقيقيًا.",
+   "en": "A renewable-energy engineer sharing solar-project experience in Oman. Not a real person."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "محاضرة: الطاقة الشمسية في عُمان",
+     "en": "Lecture: Solar Energy in Oman"
+    },
+    "minutes": 60,
+    "price": 12
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 4,
+    "text": {
+     "ar": "خبرة ميدانية واضحة.",
+     "en": "Clear field experience."
+    }
+   }
+  ]
+ },
+ {
+  "id": "layla-al-mundhiri",
+  "name": {
+   "ar": "د. ليلى المنذرية",
+   "en": "Dr. Layla Al Mundhiri"
+  },
+  "title": {
+   "ar": "أستاذة مصرفية إسلامية",
+   "en": "Professor of Islamic Banking"
+  },
+  "city": {
+   "ar": "مسقط",
+   "en": "Muscat"
+  },
+  "field": "management-hr-marketing-finance",
+  "years": 13,
+  "badges": {
+   "identity": true,
+   "qualification": true,
+   "experience": true
+  },
+  "available": true,
+  "bio": {
+   "ar": "أكاديمية مصرفية إسلامية ومحاسبة. ليست شخصًا حقيقيًا، والمحتوى تعليمي لا نصيحة مالية شخصية.",
+   "en": "An Islamic-banking and accounting academic. Not a real person; educational content, not personal financial advice."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة تعليمية مصرفية إسلامية",
+     "en": "Islamic banking educational consultation"
+    },
+    "minutes": 60,
+    "price": 28
+   },
+   {
+    "title": {
+     "ar": "محاضرة: حوكمة التمويل الإسلامي",
+     "en": "Lecture: Islamic Finance Governance"
+    },
+    "minutes": 75,
+    "price": 32
+   }
+  ],
+  "reviews": [
+   {
+    "stars": 5,
+    "text": {
+     "ar": "عمق أكاديمي ممتاز.",
+     "en": "Excellent academic depth."
+    }
+   },
+   {
+    "stars": 4,
+    "text": {
+     "ar": "محاضرة غنية.",
+     "en": "A rich lecture."
+    }
+   }
+  ]
+ }
+]
