@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>NUBRA نُبرا — نسخة العرض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<meta name="description" content="منصة عُمانية أولًا تصل الأكاديميين والخبراء الموثّقين بالأفراد والمؤسسات.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip-link">تخطَّ إلى المحتوى</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <button type="button" class="brand" id="brand-btn" aria-label="NUBRA نُبرا">
+      <img src="assets/logo-white.png" alt="" width="1080" height="1080">
+      <b>NUBRA</b><span>نُبرا</span>
+    </button>
+    <div class="topsearch"><input id="search" type="search" autocomplete="off" placeholder="ابحث عن دورة أو تخصص… جرّب: الذكاء الاصطناعي أو AI" aria-label="ابحث عن دورة أو تخصص… جرّب: الذكاء الاصطناعي أو AI"></div>
+    <nav class="topnav" id="topnav" aria-label="Main"></nav>
+    <div class="langtoggle" role="group" aria-label="Language / اللغة">
+      <button id="lang-ar" type="button" aria-pressed="true">عربي</button>
+      <button id="lang-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="strip"><div class="wrap"><span class="dot" aria-hidden="true"></span><span id="strip-text">نسخة عرض ثابتة للاطّلاع — البيانات تجريبية موسومة، ولا تُحفظ هنا أي تسجيلات أو حجوزات.</span></div></div>
+
+<main id="main" tabindex="-1">
+<div id="view-home">
+  <div class="hero"><div class="wrap"><div class="hero-band"><div class="hero-in">
+    <div>
+      <h1 id="hero-title">للخبرةِ صوتٌ يُسمَع</h1>
+      <p class="secondary" id="hero-secondary">تميّزٌ أكاديمي. أثرٌ مهني.</p>
+      <p class="lead" id="hero-lead">منصة عُمانية أولًا تصل الأكاديميين والخبراء الموثّقين بالأفراد والمؤسسات: استشارات ومحاضرات مباشرة، محاضرات مسجلة، ودورات — بالعربية والإنجليزية بجودة متساوية.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" id="hero-cta1">اكتشف المحاضرين</button>
+        <button type="button" class="btn btn-ghost" id="hero-cta2">صفحة الخبير بالأيقونات</button>
+      </div>
+      <div class="hero-chips" id="hero-chips"></div>
+    </div>
+    <div class="hero-logo"><img src="assets/logo-white.png" alt="NUBRA نُبرا — شعار الموجة الصوتية" width="1080" height="1080"></div>
+  </div></div>
+  <nav class="quick" id="quick" aria-label="وصول سريع إلى الأقسام"></nav>
+  </div></div>
+
+  <section id="categories"><div class="wrap">
+    <h2 id="cats-title">كتالوج الدورات</h2><p class="section-note" id="cats-note">٤٦٨ دورة معتمدة في ١٣ فئة، بأسماء عربية وإنجليزية وبحث عبر اللغتين — «الذكاء الاصطناعي» و Artificial Intelligence و AI تجد النتيجة نفسها. اضغط أي فئة لفتح قائمتها كاملة في صفحتها.</p>
+    <div class="results" id="search-results" hidden=""></div>
+    <div class="grid cats" id="cats-grid"></div>
+  </div></section>
+
+  <section id="experts"><div class="wrap">
+    <h2 id="experts-title">المحاضرون</h2><p class="section-note" id="experts-note">البطاقة الخضراء تعني محاضرًا موصى به بتقييمات المشاركين وجلساته المنجزة وتوثيقه الكامل — والتوصية لا تُشترى. بقية المحاضرين ببطاقات بيضاء. ملفات تجريبية موسومة بشارات تحقق منفصلة: الهوية والمؤهل والخبرة. اضغط أي ملف لعرض تفاصيله.</p>
+    <div class="filter-row" id="expert-filters"></div>
+    <div class="grid cards" id="experts-grid"></div>
+  </div></section>
+
+  <section id="learning"><div class="wrap">
+    <h2 id="learn-title">سوق التعلم</h2><p class="section-note" id="learn-note">محاضرات مباشرة ومسجلة ودورات منظمة بوحدات ودروس — كلها تجريبية موسومة في هذا العرض.</p>
+    <div class="tabs" id="learn-tabs"></div>
+    <div class="grid cards" id="learn-grid"></div>
+    <div class="group-band" id="group-band"></div>
+  </div></section>
+
+  <section id="studio"><div class="wrap">
+    <div class="studio-band">
+      <h2 id="studio-title">استوديو الخبير — كل خيار في صفحته</h2>
+      <p id="studio-body">صفحة الخبير لم تعد محشورة في صفحة واحدة: شبكة أيقونات مرتبة في أربع مجموعات، وكل خيار — نشر دورة، فرصي، عروضي، المسجلون، التحقق، المالية، الفواتير وغيرها — يفتح في صفحته وحده مع زر رجوع. جرّبها هنا للاطّلاع.</p>
+      <div class="studio-groups" id="studio-groups"></div>
+      <button type="button" class="btn btn-primary" id="studio-open">افتح صفحة الخبير بالأيقونات</button>
+    </div>
+  </div></section>
+
+  <section id="how"><div class="wrap">
+    <h2 id="how-title">كيف تعمل NUBRA؟</h2><p class="section-note" id="how-note">ثلاث خطوات من البحث إلى التعلم.</p>
+    <div class="steps" id="how-steps"></div>
+  </div></section>
+
+  <section id="trust"><div class="wrap">
+    <h2 id="trust-title">الثقة والحماية</h2><p class="section-note" id="trust-note">قواعد واضحة تحمي الطرفين من أول حجز.</p>
+    <div class="steps" id="trust-steps"></div>
+  </div></section>
+
+  <section id="faq"><div class="wrap">
+    <h2 id="faq-title">الأسئلة الشائعة</h2>
+    <div id="faq-list" style="margin-top:16px"></div>
+  </div></section>
+</div>
+
+<div id="view-category" hidden=""><div class="subpage"><div class="wrap">
+  <button type="button" class="back-btn" id="cat-back"><span class="chev" aria-hidden="true">‹</span><span id="cat-back-label"></span></button>
+  <div class="page-head">
+    <h1 id="cat-title"></h1>
+    <p id="cat-note"></p>
+    <div class="hero-chips" id="cat-chips"></div>
+  </div>
+  <div style="margin-top:22px" id="cat-list"></div>
+</div></div></div>
+
+<div id="view-hub" hidden=""><div class="subpage"><div class="narrow">
+  <button type="button" class="back-btn" id="hub-back"><span class="chev" aria-hidden="true">‹</span><span id="hub-back-label">رجوع إلى الرئيسية</span></button>
+  <div class="page-head">
+    <h1 id="hub-title">استوديو الخبير</h1>
+    <p id="hub-note">كل خيار في صفحته وحده. اختر أيقونة واحدة لفتح قسمها، وارجع هنا متى شئت.</p>
+    <div class="hero-chips" id="hub-chips"></div>
+  </div>
+  <div id="hub-groups"></div>
+</div></div></div>
+
+<div id="view-section" hidden=""><div class="subpage"><div class="narrow">
+  <button type="button" class="back-btn" id="section-back"><span class="chev" aria-hidden="true">‹</span><span id="section-back-label"></span></button>
+  <div id="section-body"></div>
+</div></div></div>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div>
+      <button type="button" class="brand" id="footer-brand"><img src="assets/logo-white.png" alt="" width="1080" height="1080"><b>NUBRA</b><span>نُبرا</span></button>
+      <p id="footer-tag" style="color:rgba(255,255,255,.82);max-width:20rem">للخبرةِ صوتٌ يُسمَع — منصة خبرة أكاديمية ومهنية، عُمان أولًا.</p>
+    </div>
+    <nav id="footer-links" aria-label="Footer"></nav>
+    <div>
+      <p style="margin:0 0 4px;font-weight:700" id="footer-accounts">حساباتنا</p>
+      <p style="margin:0;color:rgba(255,255,255,.9)" dir="ltr">Instagram · @nubra.intl</p>
+    </div>
+  </div>
+  <p class="fine" id="footer-fine">NUBRA نُبرا — نسخة عرض ثابتة ببيانات تجريبية موسومة، ليست إطلاقًا عامًا بعد.</p>
+</div></footer>
+
+<div class="bottomnav"><nav id="bottomnav"></nav></div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/data/categories.js"></script>
+<script src="js/data/experts.js"></script>
+<script src="js/data/learning.js"></script>
+<script src="js/data/icons.js"></script>
+<script src="js/data/studio.js"></script>
+<script src="js/data/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
