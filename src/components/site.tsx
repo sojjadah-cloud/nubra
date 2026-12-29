@@ -1,3 +1,4 @@
+import { FieldTile, TileStrip } from "./Tiles";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -130,7 +131,7 @@ function MegaMenu() {
               <div className="mega-formats"><p className="mega-title">{t("طريقة التعلم", "Ways to learn")}</p>
                 {formats.map((f) => <L key={f.to} to={f.to}><Icon name={f.icon} /><span><b>{t(f.ar, f.en)}</b><small>{t(f.subAr, f.subEn)}</small></span></L>)}</div>
               <div><p className="mega-title">{t("المجالات", "Fields")}</p>
-                <ul className="mega-fields">{fields.map((f) => <li key={f.id}><L to={`/courses?field=${f.id}`}><span>{f[lang]}</span><small>{n(f.count)}</small></L></li>)}</ul></div>
+                <ul className="mega-fields">{fields.map((f) => <li key={f.id}><L to={`/courses?field=${f.id}`}><FieldTile field={f.id} /><span>{f[lang]}</span><small>{n(f.count)}</small></L></li>)}</ul></div>
             </div>
             <L to="/explore" className="mega-all">{t("استكشف كل شيء في مكان واحد", "Explore everything in one place")}<Icon name="arrow" size={18} /></L>
           </m.div>
@@ -199,7 +200,7 @@ export function Footer() {
   const { t, n } = useLang();
   const col = (title: string, items: (readonly [string, string, string])[]) => <nav aria-label={title}><h2>{title}</h2><ul>{items.map(([to, ar, en]) => <li key={to}><L to={to}>{t(ar, en)}</L></li>)}</ul></nav>;
   return (
-    <footer className="site-footer"><div className="wrap">
+    <footer className="site-footer"><TileStrip /><div className="wrap">
       <div className="footer-top">
         <div><Brand light /><p className="footer-line">{t("للخبرةِ صوتٌ يُسمَع", "Where Expertise Finds Its Voice")}</p><p>{t("منصة خبرة أكاديمية ومهنية، عُمان أولًا.", "An academic and professional expertise platform, Oman first.")}</p></div>
         {col(t("استكشف", "Explore"), [["/courses", `الدورات (${n(courses.length)})`, `Courses (${courses.length})`], ["/experts", "الخبراء", "Experts"], ["/live", "الجلسات المباشرة", "Live sessions"], ["/recorded", "المحاضرات المسجلة", "Recorded lectures"]])}

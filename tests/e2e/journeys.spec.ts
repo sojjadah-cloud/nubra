@@ -235,3 +235,31 @@ test("the demo opportunity reads as closed after its deadline", async ({ page })
   await page.goto("/en/studio/opportunities");
   await expect(page.getByText("Closed on")).toBeVisible();
 });
+test("the tile wave moves by itself, answers a tap, and can be paused", async ({ page }) => {
+  await page.goto("/en", { waitUntil: "networkidle" });
+  const picture = () => page.locator(".tile-cols use").evaluateAll((els) => els.map((e) => e.getAttribute("href")).join());
+  const first = await picture();
+  await expect.poll(picture, { timeout: 8000 }).not.toBe(first);
+  await page.getByRole("button", { name: "Pause the animation" }).click();
+  await page.waitForTimeout(1200);
+  const still = await picture();
+  await page.waitForTimeout(2500);
+  expect(await picture()).toBe(still);
+  await page.locator("span.cell").nth(8).dispatchEvent("pointerdown");
+  await expect.poll(picture).not.toBe(still);
+});
+test("the money story follows the scroll, and stands still with reduced motion", async ({ page }) => {
+  await page.goto("/en", { waitUntil: "networkidle" });
+  const rail = page.locator(".rail > span"), step = page.locator(".step-3");
+  const to = (part: number) => page.evaluate((p) => { const s = document.querySelector<HTMLElement>(".story")!; scrollTo(0, s.getBoundingClientRect().top + scrollY - 72 + (s.offsetHeight - innerHeight) * p); }, part);
+  const width = async () => (await rail.boundingBox())!.width;
+  await to(0.05);
+  await expect.poll(width).toBeLessThan(150);
+  await to(1);
+  await expect.poll(width).toBeGreaterThan(900);
+  await expect(step).toBeInViewport({ ratio: 1 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  expect((await page.locator(".story").boundingBox())!.height).toBeLessThan(1100);
+  await expect(page.locator(".motion-btn")).toBeHidden();
+});

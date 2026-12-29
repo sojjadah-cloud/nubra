@@ -4,6 +4,7 @@ import * as m from "motion/react-m";
 import { useLang } from "../lib/i18n";
 import { prefersReducedMotion, useInView } from "../lib/hooks";
 import { Icon, type IconName } from "./Icon";
+import { HeadWave, Words } from "./Tiles";
 
 /* ---------- links and buttons ---------- */
 export function L({ to, ...rest }: Omit<ComponentProps<typeof Link>, "to"> & { to: string }) {
@@ -65,8 +66,8 @@ export function Crumbs({ trail }: { trail: { label: string; to?: string }[] }) {
     </nav>
   );
 }
-export function PageHead({ title, lead, trail, children }: { title: ReactNode; lead?: ReactNode; trail: { label: string; to?: string }[]; children?: ReactNode }) {
-  return <header className="page-head"><div className="wrap"><Crumbs trail={trail} /><h1>{title}</h1>{lead && <p className="lead">{lead}</p>}{children}</div></header>;
+export function PageHead({ title, lead, trail, field, children }: { title: ReactNode; lead?: ReactNode; field?: string; trail: { label: string; to?: string }[]; children?: ReactNode }) {
+  return <header className="page-head"><HeadWave field={field} /><div className="wrap"><Crumbs trail={trail} /><h1>{typeof title === "string" ? <Words text={title} /> : title}</h1>{lead && <p className="lead">{lead}</p>}{children}</div></header>;
 }
 export function SectionHead({ title, note, action }: { title: ReactNode; note?: ReactNode; action?: ReactNode }) {
   return <div className="section-head"><div><h2>{title}</h2>{note && <p>{note}</p>}</div>{action}</div>;

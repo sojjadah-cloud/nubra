@@ -3,6 +3,7 @@ import { useHydrated } from "../lib/hooks";
 import { useLang, type Tx } from "../lib/i18n";
 import { actions, useStore, type SavedKind } from "../lib/store";
 import { Icon } from "./Icon";
+import { FieldTile } from "./Tiles";
 import { Voiceprint } from "./Wave";
 import { DemoTag, L, Stars } from "./ui";
 import { toast } from "./toast";
@@ -40,6 +41,7 @@ export function CourseRow({ course: c }: { course: Course }) {
   const { lang, other, pick } = useLang();
   return (
     <li className="course-row">
+      <FieldTile field={c.field} />
       <div><h3><L to={`/courses/${c.id}`} className="cover">{c[lang]}</L></h3><p lang={other} dir={other === "ar" ? "rtl" : "ltr"} className="alt-title">{c[other]}</p></div>
       <span className="dim field-name">{pick(fieldOf(c.field))}</span>
       <SaveButton kind="courses" id={c.id} title={c} />
@@ -50,7 +52,7 @@ export function ProgrammeCard({ programme: p, lead = false }: { programme: Progr
   const { pick, count, minutes, money } = useLang();
   return (
     <article className={lead ? "programme lead-card" : "programme"}>
-      {lead && <Voiceprint seed={p.id} bars={45} />}
+      <span className="programme-art"><FieldTile field={p.field} /><Voiceprint seed={p.id} bars={lead ? 45 : 25} /></span>
       <p className="over">{pick(fieldOf(p.field))} <DemoTag /></p>
       <h3><L to={`/courses/${p.id}`} className="cover">{pick(p.title)}</L></h3>
       <p>{pick(p.summary)}</p>
@@ -71,7 +73,7 @@ export function LocalTime({ time }: { time: string }) {
 export function LiveRow({ session: s, summary = false }: { session: LiveSession; summary?: boolean }) {
   const { pick, t, minutes, money, time } = useLang();
   return (
-    <li className="live-row">
+    <li className="live-row"><FieldTile field={s.field} />
       <div className="live-time"><b>{time(s.time)}</b><small>{t("بتوقيت مسقط", "Muscat time")}</small><LocalTime time={s.time} /></div>
       <div><p className="over">{pick(fieldOf(s.field))} <DemoTag /></p><h3>{pick(s.title)}</h3>{summary && <p className="dim">{pick(s.summary)}</p>}</div>
       <p className="meta"><span>{minutes(s.minutes)}</span><span className="price">{money(s.price)}</span></p>

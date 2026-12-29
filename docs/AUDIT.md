@@ -30,4 +30,4 @@ Audited at commit `7774190`. The live Railway site served these exact files.
 
 ## Kept unchanged
 
-The logo, every original colour value, IBM Plex Sans Arabic and Inter, the tagline, all 468 titles, all demo content, and all 17 studio sections. Shortened copy keeps the original rules.
+The logo, every original colour value (three brighter colours were added later at the owner's request), IBM Plex Sans Arabic and Inter, the tagline, all 468 titles, all demo content, and all 17 studio sections. Shortened copy keeps the original rules.

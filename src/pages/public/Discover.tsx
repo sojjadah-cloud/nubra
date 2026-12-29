@@ -1,3 +1,4 @@
+import { FieldTile } from "../../components/Tiles";
 import { useMemo, useState } from "react";
 import { CourseRow, ExpertCard, LiveRow, ProgrammeCard, RecordingCard } from "../../components/cards";
 import { Icon } from "../../components/Icon";
@@ -50,7 +51,7 @@ export function Explore() {
         ) : (
           <>
             <SectionHead title={t("تصفّح حسب المجال", "Browse by field")} />
-            <ul className="field-tiles">{fields.map((f) => <li key={f.id}><L to={`/courses?field=${f.id}`}><b>{f[lang]}</b><small>{count("title", f.count)}</small><Icon name="arrow" size={18} /></L></li>)}</ul>
+            <ul className="field-tiles">{fields.map((f) => <li key={f.id}><L to={`/courses?field=${f.id}`}><FieldTile field={f.id} /><b>{f[lang]}</b><small>{count("title", f.count)}</small><Icon name="arrow" size={18} /></L></li>)}</ul>
             <SectionHead title={t("تصفّح حسب طريقة التعلم", "Browse by format")} />
             <ul className="format-list">
               <li><L to="/courses"><Icon name="book" size={26} /><span><b>{t("الدورات", "Courses")}</b><small>{t("دورات منظمة وكتالوج العناوين", "Structured courses and the title catalogue")}</small></span><Icon name="arrow" /></L></li>
@@ -85,7 +86,7 @@ export function Courses() {
   return (
     <>
       <Seo title={active ? pick(active) : t("الدورات", "Courses")} description={t("٤٦٨ عنوان دورة في ١٣ مجالًا، بالعربية والإنجليزية.", "468 course titles in 13 fields, in Arabic and English.")} />
-      <PageHead title={active ? pick(active) : t("الدورات", "Courses")} lead={t("دورات منظمة جاهزة للاطلاع، وكتالوج عناوين يختار منه الخبراء ما يقدّمونه.", "Structured courses to look through, and a catalogue of titles experts choose from when they publish.")} trail={active ? [{ label: t("الدورات", "Courses"), to: "/courses" }, { label: pick(active) }] : [{ label: t("الدورات", "Courses") }]} />
+      <PageHead field={active?.id} title={active ? pick(active) : t("الدورات", "Courses")} lead={t("دورات منظمة جاهزة للاطلاع، وكتالوج عناوين يختار منه الخبراء ما يقدّمونه.", "Structured courses to look through, and a catalogue of titles experts choose from when they publish.")} trail={active ? [{ label: t("الدورات", "Courses"), to: "/courses" }, { label: pick(active) }] : [{ label: t("الدورات", "Courses") }]} />
       <div className="wrap page-body">
         {!q && !field && page === 1 && <section className="block"><SectionHead title={t("دورات منظمة", "Structured courses")} /><div className="grid-programmes compact">{programmes.map((p) => <ProgrammeCard key={p.id} programme={p} />)}</div></section>}
         <section className="catalogue" id="catalogue">

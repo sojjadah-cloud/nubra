@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { CourseRow, ExpertCard, SaveButton } from "../../components/cards";
 import { Icon } from "../../components/Icon";
+import { FieldTile, Words } from "../../components/Tiles";
 import { Voiceprint } from "../../components/Wave";
 import { AtLaunch, Badge, Button, ButtonLink, Crumbs, DemoTag, L, SectionHead, Stars } from "../../components/ui";
 import { courses, experts, fieldOf, findCourse, findExpert, findProgramme, RECOMMENDATION, rating, recommendation, type Course, type Programme } from "../../data";
@@ -29,8 +30,8 @@ function ProgrammePage({ p }: { p: Programme }) {
       <Seo title={pick(p.title)} description={pick(p.summary)} noindex />
       <header className="detail-head"><div className="wrap detail-grid">
         <div><Crumbs trail={[{ label: t("الدورات", "Courses"), to: "/courses" }, { label: pick(field), to: `/courses?field=${field.id}` }, { label: pick(p.title) }]} />
-          <h1>{pick(p.title)}</h1><p className="lead">{pick(p.summary)}</p><p className="meta"><DemoTag /><span>{count("lesson", 6)}</span><span>{minutes(p.minutes)}</span></p></div>
-        <Voiceprint seed={p.id} bars={33} className="big" />
+          <h1><Words text={pick(p.title)} /></h1><p className="lead">{pick(p.summary)}</p><p className="meta"><DemoTag /><span>{count("lesson", 6)}</span><span>{minutes(p.minutes)}</span></p></div>
+        <div className="head-art"><FieldTile field={p.field} /><Voiceprint seed={p.id} bars={33} className="big" /></div>
       </div></header>
       <div className="wrap page-body detail-grid">
         <div>
@@ -60,8 +61,8 @@ function TitlePage({ c }: { c: Course }) {
       <Seo title={c[lang]} description={t(`${c.ar}، ضمن مجال ${field.ar} في كتالوج نُبرا.`, `${c.en}, in the ${field.en} field of the NUBRA catalogue.`)} />
       <header className="detail-head"><div className="wrap detail-grid">
         <div><Crumbs trail={[{ label: t("الدورات", "Courses"), to: "/courses" }, { label: pick(field), to: `/courses?field=${field.id}` }, { label: c[lang] }]} />
-          <h1>{c[lang]}</h1><p className="alt-title lg" lang={other} dir={other === "ar" ? "rtl" : "ltr"}>{c[other]}</p></div>
-        <Voiceprint seed={c.id} bars={33} className="big" />
+          <h1><Words text={c[lang]} /></h1><p className="alt-title lg" lang={other} dir={other === "ar" ? "rtl" : "ltr"}>{c[other]}</p></div>
+        <div className="head-art"><FieldTile field={c.field} /><Voiceprint seed={c.id} bars={33} className="big" /></div>
       </div></header>
       <div className="wrap page-body detail-grid">
         <div>
@@ -90,10 +91,10 @@ export function ExpertProfile() {
       <Seo title={pick(e.name)} description={pick(e.title)} noindex />
       <header className="detail-head"><div className="wrap detail-grid">
         <div><Crumbs trail={[{ label: t("الخبراء", "Experts"), to: "/experts" }, { label: pick(e.name) }]} />
-          <h1>{pick(e.name)}</h1><p className="lead">{pick(e.title)}</p>
+          <h1><Words text={pick(e.name)} /></h1><p className="lead">{pick(e.title)}</p>
           <p className="meta"><DemoTag /><Stars value={rating(e)} reviews={e.reviews.length} /><span>{pick(e.city)}</span><span>{count("year", e.years)}</span></p>
           <p className="chips"><Badge on={e.badges.identity}>{t("الهوية", "Identity")}</Badge><Badge on={e.badges.qualification}>{t("المؤهل", "Qualification")}</Badge><Badge on={e.badges.experience}>{t("الخبرة", "Experience")}</Badge></p></div>
-        <Voiceprint seed={e.id} bars={33} className="big" />
+        <div className="head-art"><Voiceprint seed={e.id} bars={33} className="big" /></div>
       </div></header>
       <div className="wrap page-body detail-grid">
         <div>

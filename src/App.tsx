@@ -3,6 +3,7 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode
 import { Outlet, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { Icon } from "./components/Icon";
 import { DemoStrip, Footer, Header } from "./components/site";
+import { TileSprite } from "./components/Tiles";
 import { Toaster } from "./components/toast";
 import { Skeleton } from "./components/ui";
 import { WorkspaceLayout } from "./components/workspace";
@@ -77,7 +78,7 @@ function Shell() {
     <MotionConfig reducedMotion={settings.reduceMotion ? "always" : "user"}>
       <LazyMotion features={motionFeatures} strict>
         <ErrorBoundary message={t("تعذّر عرض هذه الصفحة", "This page could not be shown")} action={t("أعد التحميل", "Reload")}>
-          <Navigation />
+          <Navigation /><TileSprite />
           <Routes><Route path="/">{tree}</Route><Route path="/en">{tree}</Route></Routes>
           <Toaster />
         </ErrorBoundary>

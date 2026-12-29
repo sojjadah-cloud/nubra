@@ -1,47 +1,16 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useState } from "react";
 import { SearchForm } from "../../components/site";
 import { ExpertCard, LiveRow, ProgrammeCard } from "../../components/cards";
+import { FieldTile, TileWave, Words } from "../../components/Tiles";
 import { Voiceprint } from "../../components/Wave";
 import { Icon } from "../../components/Icon";
 import { Badge, ButtonLink, Counter, DemoTag, L, Reveal, SectionHead, Stars, Tabs } from "../../components/ui";
-import { courses, experts, fieldOf, fields, isVerified, live, programmes } from "../../data";
+import { courses, experts, fields, isVerified, live, programmes } from "../../data";
 import { trustRules } from "../../data/rules";
-import { useLang, withLang } from "../../lib/i18n";
+import { useLang } from "../../lib/i18n";
 import { Seo } from "../../lib/seo";
 
-/* The catalogue drawn as the NUBRA wave: one bar per field, its height set by how many titles it holds. */
-const order = ["military-aviation-maritime", "professional-soft-skills", "cybersecurity", "ai-and-data", "education-youth", "engineering-technical", "languages", "it-digital", "law-compliance", "management-hr-marketing-finance", "admin-leadership", "health-safety", "quality-excellence"];
 const peak = Math.max(...fields.map((f) => f.count));
-function CatalogueWave() {
-  const { lang, t, count } = useLang();
-  const navigate = useNavigate();
-  const [id, setId] = useState("ai-and-data");
-  const active = fieldOf(id);
-  const press = useRef(false);
-  return (
-    <div className="catalogue-wave">
-      <ul aria-label={t("مجالات الكتالوج", "Catalogue fields")}>
-        {order.map((fieldId, i) => {
-          const f = fieldOf(fieldId);
-          const to = `/courses?field=${f.id}`;
-          return (
-            <li key={f.id} style={{ "--h": `${14 + 86 * Math.sqrt(f.count / peak)}%`, "--i": i } as React.CSSProperties}>
-              {/* On touch, the first tap names the field and the second opens it. */}
-              <L to={to} className={f.id === id ? "is-active" : ""} aria-label={`${f[lang]}: ${count("title", f.count)}`} onMouseEnter={() => setId(f.id)}
-                onPointerDown={(e) => { press.current = e.pointerType === "touch" && f.id !== id; }}
-                onFocus={() => { if (!press.current) setId(f.id); }}
-                onClick={(e) => { if (press.current) { e.preventDefault(); press.current = false; setId(f.id); } }}><i /></L>
-            </li>
-          );
-        })}
-      </ul>
-      <button type="button" className="wave-caption" onClick={() => navigate(withLang(lang, `/courses?field=${active.id}`))}>
-        <span key={active.id}><b>{active[lang]}</b><small>{count("title", active.count)}</small></span><Icon name="arrow" />
-      </button>
-    </div>
-  );
-}
 
 const journeys = {
   learner: [
@@ -74,13 +43,16 @@ export function Home() {
       <Seo title={t("NUBRA نُبرا — للخبرةِ صوتٌ يُسمَع", "NUBRA — Where Expertise Finds Its Voice")} />
       <section className="hero"><div className="wrap hero-grid">
         <div className="hero-copy">
-          <h1>{t("للخبرةِ صوتٌ يُسمَع", "Where Expertise Finds Its Voice")}</h1>
+          <h1><Words text={t("للخبرةِ صوتٌ يُسمَع", "Where Expertise Finds Its Voice")} lit={t("صوتٌ", "Voice")} /></h1>
           <p className="lead">{t("منصة عُمانية تصلك بأكاديميين وخبراء موثّقين: استشارات وجلسات مباشرة ومحاضرات مسجلة ودورات، بالعربية والإنجليزية.", "An Omani platform that connects you with verified academics and experts through consultations, live sessions, recorded lectures, and courses, in Arabic and English.")}</p>
           <SearchForm />
           <p className="hero-try">{t("جرّب:", "Try:")} {[["AI", "AI"], ["الأمن السيبراني", "Cybersecurity"], ["العقود", "Contracts"]].map(([ar, en]) => <L key={en} to={`/explore?q=${encodeURIComponent(t(ar!, en!))}`}>{t(ar!, en!)}</L>)}</p>
         </div>
-        <CatalogueWave />
+        <TileWave />
       </div></section>
+      <section className="facts-band" aria-label={t("نُبرا في سطر", "NUBRA at a glance")}><ul className="wrap">
+        {[[n(courses.length), t("عنوان دورة", "course titles")], [n(fields.length), t("مجالًا للمعرفة", "fields of knowledge")], [t("لغتان", "2 languages"), t("العربية والإنجليزية", "Arabic and English")], [t("دفع محمي", "Held payment"), t("حتى تأكيد التنفيذ", "until delivery is confirmed")]].map(([a, b]) => <li key={b}><b>{a}</b><span>{b}</span></li>)}
+      </ul></section>
 
       <section className="band"><div className="wrap">
         <SectionHead title={t("خبراء بتوثيق كامل", "Fully verified experts")} note={<>{t("الهوية والمؤهل والخبرة، كلٌّ بشارته.", "Identity, qualification, and experience, each with its own badge.")} <DemoTag /></>} action={<ButtonLink to="/experts" variant="quiet" arrow>{t("كل الخبراء", "All experts")}</ButtonLink>} />
@@ -94,7 +66,7 @@ export function Home() {
           <ButtonLink to="/courses" variant="secondary" arrow>{t("تصفّح الكتالوج", "Browse the catalogue")}</ButtonLink>
         </div>
         <Reveal as="ul" className="field-index" stagger>
-          {fields.slice().sort((a, b) => b.count - a.count).map((f) => <li key={f.id}><L to={`/courses?field=${f.id}`}><span>{f[lang]}</span><i style={{ inlineSize: `${(f.count / peak) * 100}%` }} /><b>{n(f.count)}</b></L></li>)}
+          {fields.slice().sort((a, b) => b.count - a.count).map((f) => <li key={f.id}><L to={`/courses?field=${f.id}`}><FieldTile field={f.id} /><span>{f[lang]}<i style={{ "--w": `${(f.count / peak) * 100}%` } as React.CSSProperties} /></span><b>{n(f.count)}</b></L></li>)}
         </Reveal>
       </div></section>
 
@@ -105,12 +77,12 @@ export function Home() {
 
       <section className="band band-line"><div className="wrap">
         <SectionHead title={t("جلسات مباشرة مع الخبراء", "Live sessions with experts")} note={t("المواعيد بتوقيت مسقط، وتُعلن التواريخ عند فتح الحجز.", "Times are Muscat time. Dates are announced when booking opens.")} action={<ButtonLink to="/live" variant="quiet" arrow>{t("كل الجلسات", "All sessions")}</ButtonLink>} />
-        <Reveal as="ul" className="live-list" stagger>{schedule.map((s) => <LiveRow key={s.id} session={s} />)}</Reveal>
+        <Reveal as="ul" className="live-list tickets" stagger>{schedule.map((s) => <LiveRow key={s.id} session={s} />)}</Reveal>
       </div></section>
 
       <section className="band band-green"><div className="wrap why">
         <h2>{t("لماذا نُبرا؟ لأن الثقة قاعدة مكتوبة", "Why NUBRA? Because trust is a written rule")}</h2>
-        <Reveal as="ul" className="why-list" stagger>{trustRules.slice(0, 3).map((r) => <li key={r.title.en}><h3>{pick(r.title)}</h3><p>{pick(r.body)}</p></li>)}</Reveal>
+        <ul className="stack-cards">{trustRules.slice(0, 3).map((r, i) => <li key={r.title.en} style={{ "--i": i } as React.CSSProperties}><Icon name={(["lock", "shield", "users"] as const)[i]!} size={34} /><h3>{pick(r.title)}</h3><p>{pick(r.body)}</p></li>)}</ul>
       </div></section>
 
       <section className="band"><div className="wrap how">
@@ -133,30 +105,45 @@ export function Home() {
         </div>
       </div></section>
 
-      <section className="band"><div className="wrap">
-        <SectionHead title={t("أين يذهب مبلغك؟", "Where does your money go?")} note={t("المسار نفسه لكل حجز ولكل عقد.", "The same path for every booking and every contract.")} action={<ButtonLink to="/trust" variant="quiet" arrow>{t("كل قواعد الثقة", "All trust rules")}</ButtonLink>} />
-        <MoneyPath />
-      </div></section>
+      <MoneyStory />
 
       <section className="band band-line"><div className="wrap">
         <SectionHead title={t("كيف ستُعرض آراء المشاركين", "How participant reviews will read")} note={t("تقييمات تجريبية من ملفات العرض، وليست آراء عملاء حقيقيين.", "Demo reviews from the showcase profiles, not real customer opinions.")} />
         <Reveal className="quotes" stagger>{voices.map((e) => <figure key={e.id}><Stars value={e.reviews[0]!.stars} /><blockquote>{pick(e.reviews[0]!.text)}</blockquote><figcaption>{t("عن ", "About ")}<L to={`/experts/${e.id}`}>{pick(e.name)}</L> <DemoTag /></figcaption></figure>)}</Reveal>
       </div></section>
 
-      <section className="band band-green cta-band"><div className="wrap">
+      <section className="band cta-band"><div className="wrap">
         <div><h2>{t("ابدأ من حيث أنت", "Start from where you are")}</h2><p>{t("احفظ ما يهمك الآن، أو جهّز دورتك الأولى قبل الإطلاق.", "Save what interests you now, or prepare your first course before launch.")}</p></div>
-        <div className="row"><ButtonLink to="/explore" variant="light" size="lg">{t("ابحث عن دورة أو خبير", "Find a course or expert")}</ButtonLink><ButtonLink to="/studio/courses/new" variant="outline-light" size="lg">{t("جهّز دورتك", "Prepare your course")}</ButtonLink></div>
+        <div className="row"><ButtonLink to="/explore" variant="primary" size="lg">{t("ابحث عن دورة أو خبير", "Find a course or expert")}</ButtonLink><ButtonLink to="/studio/courses/new" variant="secondary" size="lg">{t("جهّز دورتك", "Prepare your course")}</ButtonLink></div>
       </div></section>
     </>
   );
 }
-export function MoneyPath({ expert = false }: { expert?: boolean }) {
+function useMoneySteps(expert: boolean) {
   const { t } = useLang();
-  const steps = [
+  return [
     [expert ? t("يدفع المشارك أو المؤسسة", "The buyer pays") : t("تدفع", "You pay"), t("عند الحجز أو توقيع العقد.", "At booking or when the contract is signed.")],
     [t("نُبرا تحجز المبلغ", "NUBRA holds it"), expert ? t("مضمون لك قبل أن تبدأ.", "It is secured before you start.") : t("لا يصل إلى الخبير بعد.", "It has not reached the expert.")],
     [t("تُنفّذ الخدمة وتُؤكَّد", "Delivery is confirmed"), t("جلسة أو دورة أو مرحلة من عقد.", "A session, a course, or a contract milestone.")],
     [expert ? t("يُصرف لك الصافي", "You receive the net amount") : t("يُصرف للخبير", "The expert is paid"), expert ? t("مع فاتورة. وإن لم تُنفّذ الخدمة يعود المبلغ إلى الدافع.", "With an invoice. If the service is not delivered, the buyer is refunded.") : t("وإن لم تُنفّذ الخدمة يعود المبلغ إليك.", "If the service is not delivered, the money returns to you.")],
   ];
+}
+const stepIcon = ["wallet", "lock", "live", "check"] as const;
+/** The payment path told by scrolling: the section stays in place while the money moves along it. */
+function MoneyStory() {
+  const { t } = useLang();
+  const steps = useMoneySteps(false);
+  return (
+    <section className="story"><div className="story-pin"><div className="wrap">
+      <SectionHead title={t("أين يذهب مبلغك؟", "Where does your money go?")} note={t("المسار نفسه لكل حجز ولكل عقد.", "The same path for every booking and every contract.")} action={<ButtonLink to="/trust" variant="outline-light" arrow>{t("كل قواعد الثقة", "All trust rules")}</ButtonLink>} />
+      <div className="story-track">
+        <span className="rail" aria-hidden="true"><span><i>{t("ر.ع", "OMR")}</i></span></span>
+        <ol>{steps.map(([a, b], i) => <li key={i} className={`story-step step-${i}`}><Icon name={stepIcon[i]!} size={30} /><h3>{a}</h3><p>{b}</p></li>)}</ol>
+      </div>
+    </div></div></section>
+  );
+}
+export function MoneyPath({ expert = false }: { expert?: boolean }) {
+  const steps = useMoneySteps(expert);
   return <Reveal as="ol" className="money-path">{steps.map(([a, b], i) => <li key={i} className={i === 1 ? "held" : ""}><span className="dot">{i === 1 ? <Icon name="lock" size={18} /> : i === 3 ? <Icon name="check" size={18} /> : null}</span><h3>{a}</h3><p>{b}</p></li>)}</Reveal>;
 }
