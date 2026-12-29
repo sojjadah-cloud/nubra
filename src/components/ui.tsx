@@ -26,32 +26,19 @@ export function Button({ variant, size, icon, arrow, className, children, ...res
 export function ButtonLink({ variant, size, icon, arrow, className, children, to }: Look & { to: string; className?: string; children: ReactNode }) {
   return <L to={to} className={cls({ variant, size }, className)}><Inner icon={icon} arrow={arrow}>{children}</Inner></L>;
 }
-/** An action the platform will have, but which needs the backend. It never looks clickable. */
-export function AtLaunch({ children, why }: { children: ReactNode; why?: ReactNode }) {
-  const { t } = useLang();
-  return (
-    <div className="at-launch">
-      <Icon name="lock" size={18} />
-      <p><b>{children}</b> <span>{why ?? t("يُفعّل عند الإطلاق.", "Opens at launch.")}</span></p>
-    </div>
-  );
+export type Topic = "question" | "booking" | "join" | "organisation" | "problem";
+/** Opens the contact page with the topic and message already filled in. */
+export function RequestLink({ topic, message, children, note, variant, size, icon = "send" }: Look & { topic: Topic; message: string; children: ReactNode; note?: ReactNode }) {
+  return <><L to="/contact" state={{ topic, message }} className={cls({ variant, size })}><Inner icon={icon}>{children}</Inner></L>{note && <p className="dim request-note">{note}</p>}</>;
 }
 
 /* ---------- labels ---------- */
-export const DemoTag = () => { const { t } = useLang(); return <span className="tag tag-demo">{t("تجريبي", "Demo")}</span>; };
 export function Badge({ on, children }: { on: boolean; children: ReactNode }) {
   const { t } = useLang();
   return (
     <span className={on ? "badge on" : "badge"}>
       <Icon name={on ? "check" : "minus"} size={14} />{children}<span className="sr-only">{on ? t(" موثّق", " verified") : t(" غير موثّق", " not verified")}</span>
     </span>
-  );
-}
-export function Stars({ value, reviews }: { value: number; reviews?: number }) {
-  const { n, count, t } = useLang();
-  return (
-    <span className="stars"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 16.9 6.4 20l1.2-6.2L3 9.5l6.3-.8z" /></svg>
-      <span className="sr-only">{t("التقييم", "Rating")} </span><b>{n(value, 1)}</b>{reviews !== undefined && <span className="dim">({count("review", reviews)})</span>}</span>
   );
 }
 

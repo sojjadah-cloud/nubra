@@ -1,13 +1,13 @@
 import { FieldTile } from "../../components/Tiles";
 import { useMemo, useState } from "react";
-import { CourseRow, ExpertCard, LiveRow, ProgrammeCard, RecordingCard } from "../../components/cards";
+import { ConsultationCard, CourseRow, LiveRow, ProgrammeCard, RecordingCard } from "../../components/cards";
 import { Icon } from "../../components/Icon";
 import { SearchForm, useSearchText } from "../../components/site";
-import { AtLaunch, Button, ButtonLink, Check, Empty, L, Modal, PageHead, Pagination, SectionHead, Select, Tabs } from "../../components/ui";
-import { courses, experts, fieldOf, fields, fromPrice, isVerified, live, programmes, rating, recordings } from "../../data";
+import { Button, ButtonLink, Empty, L, Modal, PageHead, Pagination, SectionHead, Select, Tabs } from "../../components/ui";
+import { consultations, courses, fieldOf, fields, fromPrice, live, programmes, recordings } from "../../data";
 import { useQuery } from "../../lib/hooks";
 import { useLang } from "../../lib/i18n";
-import { searchCourses, searchExperts, searchLive, searchProgrammes, searchRecordings } from "../../lib/search";
+import { searchConsultations, searchCourses, searchLive, searchProgrammes, searchRecordings } from "../../lib/search";
 import { Seo } from "../../lib/seo";
 
 const PER_PAGE = 24;
@@ -26,15 +26,15 @@ export function Explore() {
   const { t, lang, n, count } = useLang();
   const { get, set } = useQuery();
   const [q, setQ] = useSearchText();
-  const found = useMemo(() => ({ courses: searchCourses(q), programmes: searchProgrammes(q), experts: searchExperts(q), live: searchLive(q), recorded: searchRecordings(q) }), [q]);
+  const found = useMemo(() => ({ courses: searchCourses(q), programmes: searchProgrammes(q), experts: searchConsultations(q), live: searchLive(q), recorded: searchRecordings(q) }), [q]);
   const totals: Record<Kind, number> = { courses: found.courses.length + found.programmes.length, experts: found.experts.length, live: found.live.length, recorded: found.recorded.length };
   const kinds: Kind[] = ["courses", "experts", "live", "recorded"];
-  const names: Record<Kind, string> = { courses: t("الدورات", "Courses"), experts: t("الخبراء", "Experts"), live: t("الجلسات", "Sessions"), recorded: t("المسجلة", "Recorded") };
+  const names: Record<Kind, string> = { courses: t("الدورات", "Courses"), experts: t("الاستشارات", "Consultations"), live: t("الجلسات", "Sessions"), recorded: t("المسجلة", "Recorded") };
   const asked = get("type") as Kind;
   const kind = kinds.includes(asked) ? asked : kinds.find((k) => totals[k] > 0) ?? "courses";
   return (
     <>
-      <Seo title={t("استكشف", "Explore")} description={t("ابحث في الدورات والخبراء والجلسات والمحاضرات في مكان واحد.", "Search courses, experts, sessions, and lectures in one place.")} />
+      <Seo title={t("استكشف", "Explore")} description={t("ابحث في الدورات والاستشارات والجلسات والمحاضرات في مكان واحد.", "Search courses, consultations, sessions, and lectures in one place.")} />
       <PageHead title={t("استكشف", "Explore")} trail={[{ label: t("استكشف", "Explore") }]}><SearchForm autoValue={q} onLive={setQ} /></PageHead>
       <div className="wrap page-body">
         {q.trim() ? (
@@ -44,7 +44,7 @@ export function Explore() {
               {found.programmes.length > 0 && <div className="grid-programmes compact">{found.programmes.map((p) => <ProgrammeCard key={p.id} programme={p} />)}</div>}
               <ul className="course-list">{found.courses.slice(0, 12).map((c) => <CourseRow key={c.id} course={c} />)}</ul>
               {found.courses.length > 12 && <ButtonLink to={`/courses?q=${encodeURIComponent(q)}`} variant="secondary" arrow>{t(`كل العناوين المطابقة (${n(found.courses.length)})`, `All matching titles (${found.courses.length})`)}</ButtonLink>}</>}
-            {kind === "experts" && <div className="grid-experts">{found.experts.map((e) => <ExpertCard key={e.id} expert={e} />)}</div>}
+            {kind === "experts" && <div className="grid-experts">{found.experts.map((c) => <ConsultationCard key={c.id} consultation={c} />)}</div>}
             {kind === "live" && <ul className="live-list">{found.live.map((s) => <LiveRow key={s.id} session={s} />)}</ul>}
             {kind === "recorded" && <div className="grid-recordings">{found.recorded.map((r) => <RecordingCard key={r.id} recording={r} />)}</div>}
           </Tabs>
@@ -86,7 +86,7 @@ export function Courses() {
   return (
     <>
       <Seo title={active ? pick(active) : t("الدورات", "Courses")} description={t("٤٦٨ عنوان دورة في ١٣ مجالًا، بالعربية والإنجليزية.", "468 course titles in 13 fields, in Arabic and English.")} />
-      <PageHead field={active?.id} title={active ? pick(active) : t("الدورات", "Courses")} lead={t("دورات منظمة جاهزة للاطلاع، وكتالوج عناوين يختار منه الخبراء ما يقدّمونه.", "Structured courses to look through, and a catalogue of titles experts choose from when they publish.")} trail={active ? [{ label: t("الدورات", "Courses"), to: "/courses" }, { label: pick(active) }] : [{ label: t("الدورات", "Courses") }]} />
+      <PageHead field={active?.id} title={active ? pick(active) : t("الدورات", "Courses")} lead={t("دورات منظمة بوحدات ودروس، وكتالوج كامل تطلب منه ما يناسبك أو يناسب مؤسستك.", "Structured courses with modules and lessons, and a full catalogue to request from, for you or your organisation.")} trail={active ? [{ label: t("الدورات", "Courses"), to: "/courses" }, { label: pick(active) }] : [{ label: t("الدورات", "Courses") }]} />
       <div className="wrap page-body">
         {!q && !field && page === 1 && <section className="block"><SectionHead title={t("دورات منظمة", "Structured courses")} /><div className="grid-programmes compact">{programmes.map((p) => <ProgrammeCard key={p.id} programme={p} />)}</div></section>}
         <section className="catalogue" id="catalogue">
@@ -106,27 +106,25 @@ export function Courses() {
   );
 }
 
-/* ---------- Experts ---------- */
-export function Experts() {
+/* ---------- Consultations ---------- */
+export function Consultations() {
   const { t, count } = useLang();
   const { get, set } = useQuery();
   const [q, setQ] = useSearchText();
-  const field = get("field"), sort = get("sort"), verified = get("verified") === "1", available = get("available") === "1";
+  const field = get("field"), sort = get("sort");
   const list = useMemo(() => {
-    const base = (q ? searchExperts(q) : experts).filter((e) => (!field || e.field === field) && (!verified || isVerified(e)) && (!available || e.available));
-    const by = { rating: (a: typeof base[0], b: typeof base[0]) => rating(b) - rating(a), price: (a: typeof base[0], b: typeof base[0]) => fromPrice(a) - fromPrice(b), years: (a: typeof base[0], b: typeof base[0]) => b.years - a.years }[sort];
-    return by ? base.slice().sort(by) : base;
-  }, [q, field, sort, verified, available]);
+    const base = (q ? searchConsultations(q) : consultations).filter((c) => !field || c.field === field);
+    return sort === "price" ? base.slice().sort((a, b) => fromPrice(a) - fromPrice(b)) : base;
+  }, [q, field, sort]);
   return (
     <>
-      <Seo title={t("الخبراء", "Experts")} description={t("ملفات خبراء تجريبية بشارات منفصلة للهوية والمؤهل والخبرة.", "Demo expert profiles with separate badges for identity, qualification, and experience.")} />
-      <PageHead title={t("الخبراء", "Experts")} lead={t("كل شارة تُمنح وحدها بعد التحقق منها. الملفات هنا تجريبية وليست لأشخاص حقيقيين.", "Each badge is granted on its own after a check. The profiles here are demo examples, not real people.")} trail={[{ label: t("الخبراء", "Experts") }]} />
+      <Seo title={t("الاستشارات", "Consultations")} description={t("استشارات ومحاضرات خاصة في الذكاء الاصطناعي والأمن السيبراني والقانون والتعليم وغيرها.", "Private consultations and lectures in AI, cybersecurity, law, education, and more.")} />
+      <PageHead title={t("الاستشارات", "Consultations")} lead={t("جلسة خاصة لك أو لفريقك، بسعر واضح ومدة محددة.", "A private session for you or your team, with a clear price and length.")} trail={[{ label: t("الاستشارات", "Consultations") }]} />
       <div className="wrap page-body">
         <div className="toolbar toolbar-experts"><SearchForm autoValue={q} onLive={setQ} /><FieldSelect value={field} onChange={(v) => set({ field: v || null })} />
-          <Select label={t("الترتيب", "Sort by")} value={sort} onChange={(e) => set({ sort: e.target.value || null })}><option value="">{t("الافتراضي", "Default")}</option><option value="rating">{t("الأعلى تقييمًا", "Highest rated")}</option><option value="price">{t("الأقل سعرًا", "Lowest price")}</option><option value="years">{t("الأكثر خبرة", "Most experienced")}</option></Select></div>
-        <div className="toggles"><Check label={t("توثيق كامل", "Fully verified")} checked={verified} onChange={(e) => set({ verified: e.target.checked ? "1" : null })} /><Check label={t("متاح للحجز", "Available to book")} checked={available} onChange={(e) => set({ available: e.target.checked ? "1" : null })} /></div>
-        <p className="result-count" role="status">{count("expert", list.length)}</p>
-        {list.length ? <div className="grid-experts">{list.map((e) => <ExpertCard key={e.id} expert={e} />)}</div> : <NoResults clear={() => set({ q: null, field: null, verified: null, available: null, sort: null })} />}
+          <Select label={t("الترتيب", "Sort by")} value={sort} onChange={(e) => set({ sort: e.target.value || null })}><option value="">{t("الافتراضي", "Default")}</option><option value="price">{t("الأقل سعرًا", "Lowest price")}</option></Select></div>
+        <p className="result-count" role="status">{count("result", list.length)}</p>
+        {list.length ? <div className="grid-experts">{list.map((c) => <ConsultationCard key={c.id} consultation={c} />)}</div> : <NoResults clear={() => set({ q: null, field: null, sort: null })} />}
       </div>
     </>
   );
@@ -139,9 +137,8 @@ export function Live() {
   return (
     <>
       <Seo title={t("الجلسات المباشرة", "Live sessions")} description={t("محاضرات وجلسات تفاعلية مباشرة بتوقيت مسقط.", "Interactive live lectures and sessions, in Muscat time.")} />
-      <PageHead title={t("الجلسات المباشرة", "Live sessions")} lead={t("محاضرات تفاعلية بمقاعد محددة. الموعد بتوقيت مسقط، ويظهر بتوقيتك إن اختلف.", "Interactive lectures with limited seats. Times are Muscat time, and yours is shown too if it differs.")} trail={[{ label: t("الجلسات المباشرة", "Live sessions") }]} />
-      <div className="wrap page-body"><ul className="live-list">{list.map((s) => <LiveRow key={s.id} session={s} summary />)}</ul>
-        <AtLaunch why={t("تُعلن التواريخ وتُفتح المقاعد عند الإطلاق. احفظ ما يهمك لتجده في مساحتك.", "Dates are announced and seats open at launch. Save the sessions you want and find them in your workspace.")}>{t("حجز المقاعد", "Seat booking")}</AtLaunch></div>
+      <PageHead title={t("الجلسات المباشرة", "Live sessions")} lead={t("محاضرات تفاعلية بمقاعد محددة. اطلب مقعدك ونتفق معك على التاريخ. الموعد بتوقيت مسقط، ويظهر بتوقيتك إن اختلف.", "Interactive lectures with limited seats. Request yours and we will agree the date with you. Times are Muscat time, and yours is shown too if it differs.")} trail={[{ label: t("الجلسات المباشرة", "Live sessions") }]} />
+      <div className="wrap page-body"><ul className="live-list">{list.map((s) => <LiveRow key={s.id} session={s} summary />)}</ul></div>
     </>
   );
 }
@@ -155,13 +152,12 @@ export function Recorded() {
   return (
     <>
       <Seo title={t("المحاضرات المسجلة", "Recorded lectures")} description={t("محاضرات مسجلة قصيرة تشاهدها في وقتك.", "Short recorded lectures to watch in your own time.")} />
-      <PageHead title={t("المحاضرات المسجلة", "Recorded lectures")} lead={t("موضوع واحد في كل محاضرة، تشاهده في وقتك.", "One topic per lecture, watched in your own time.")} trail={[{ label: t("المحاضرات المسجلة", "Recorded lectures") }]} />
+      <PageHead title={t("المحاضرات المسجلة", "Recorded lectures")} lead={t("موضوع واحد في كل محاضرة. اطلب ما يهمك ونرد عليك بتفاصيل المشاهدة.", "One topic per lecture. Request the one you want and we will reply with viewing details.")} trail={[{ label: t("المحاضرات المسجلة", "Recorded lectures") }]} />
       <div className="wrap page-body">
         <div className="toolbar toolbar-short"><Select label={t("المجال", "Field")} value={field} onChange={(e) => set({ field: e.target.value || null })}><option value="">{t("كل المجالات", "All fields")}</option>{used.map((f) => <option key={f.id} value={f.id}>{f[lang]}</option>)}</Select>
           <Select label={t("الترتيب", "Sort by")} value={sort} onChange={(e) => set({ sort: e.target.value || null })}><option value="">{t("الافتراضي", "Default")}</option><option value="short">{t("الأقصر أولًا", "Shortest first")}</option><option value="price">{t("الأقل سعرًا", "Lowest price")}</option></Select></div>
         <p className="result-count" role="status">{count("result", list.length)}</p>
-        {list.length ? <div className="grid-recordings">{list.map((r) => <RecordingCard key={r.id} recording={r} />)}</div> : <NoResults clear={() => set({ field: null, sort: null })} />}
-        <AtLaunch why={t("هذه أمثلة لشكل المكتبة، ولا يوجد ملف فيديو خلفها بعد.", "These are examples of how the library will look. There is no video behind them yet.")}>{t("المشاهدة والشراء", "Watching and buying")}</AtLaunch></div>
+        {list.length ? <div className="grid-recordings">{list.map((r) => <RecordingCard key={r.id} recording={r} />)}</div> : <NoResults clear={() => set({ field: null, sort: null })} />}</div>
     </>
   );
 }

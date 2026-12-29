@@ -2,16 +2,16 @@ import { useSyncExternalStore } from "react";
 import type { Tx } from "./i18n";
 
 /**
- * Demo state. There is no backend, so everything here lives in this browser only.
- * Every screen that writes to it says so.
+ * Personal state: saved items, progress, drafts, and settings. It lives on the visitor's device only,
+ * and every screen that writes to it says so.
  */
 export type CourseDraft = {
   id: string; titleAr: string; titleEn: string; field: string; summary: string; objectives: string;
-  price: string; group: boolean; kitProvided: string; kitBring: string; updated: number;
+  price: string; currency?: string; group: boolean; kitProvided: string; kitBring: string; updated: number;
 };
-export type SessionDraft = { id: string; title: string; date: string; time: string; price: string; seats: string; updated: number };
-export type OfferDraft = { approach: string; price: string; updated: number };
-export type RequestDraft = { id: string; field: string; topic: string; format: string; date: string; budget: string; updated: number };
+export type SessionDraft = { id: string; title: string; date: string; time: string; price: string; currency?: string; seats: string; updated: number };
+export type OfferDraft = { id: string; title: string; approach: string; price: string; currency?: string; updated: number };
+export type RequestDraft = { id: string; field: string; topic: string; format: string; date: string; budget: string; currency?: string; updated: number };
 export type Activity = { id: string; at: number; text: Tx; area: "learn" | "studio"; read: boolean };
 export type State = {
   role: "learner" | "expert" | null;
@@ -19,23 +19,24 @@ export type State = {
   progress: Record<string, string[]>;
   courseDrafts: CourseDraft[];
   sessionDrafts: SessionDraft[];
-  offers: Record<string, OfferDraft>;
+  proposals: OfferDraft[];
   requests: RequestDraft[];
   profile: { name: string; city: string; bio: string; claimed: string; held: string; documents: string[] };
   activity: Activity[];
-  demoNoticeRead: boolean;
-  settings: { name: string; reduceMotion: boolean };
+  /** country: a code from countries.json, or empty to follow the device. */
+  settings: { name: string; reduceMotion: boolean; country: string };
 };
 export type SavedKind = keyof State["saved"];
 
-const KEY = "nubra.demo.v1";
+const KEY = "nubra.v1";
+const OLD_KEY = "nubra.demo.v1";
 export const initial: State = {
   role: null,
   saved: { courses: [], experts: [], live: [], recorded: [] },
-  progress: {}, courseDrafts: [], sessionDrafts: [], offers: {}, requests: [],
+  progress: {}, courseDrafts: [], sessionDrafts: [], proposals: [], requests: [],
   profile: { name: "", city: "", bio: "", claimed: "", held: "", documents: [] },
-  activity: [], demoNoticeRead: false,
-  settings: { name: "", reduceMotion: false },
+  activity: [],
+  settings: { name: "", reduceMotion: false, country: "" },
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -68,7 +69,7 @@ const listeners = new Set<() => void>();
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try { state = revive(JSON.parse(localStorage.getItem(KEY) ?? "null")); } catch { /* blocked or corrupt storage */ }
+  try { state = revive(JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY) ?? "null")); } catch { /* blocked or corrupt storage */ }
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY) return;
     try { state = revive(JSON.parse(e.newValue ?? "null")); } catch { state = initial; }
@@ -123,14 +124,17 @@ export const actions = {
   saveSessionDraft: (draft: SessionDraft) =>
     update((s) => log({ ...s, sessionDrafts: [draft, ...s.sessionDrafts] }, "studio", `أنشأتَ مسودة جلسة «${draft.title}».`, `You created the session draft “${draft.title}”.`)),
   deleteSessionDraft: (id: string) => update((s) => ({ ...s, sessionDrafts: s.sessionDrafts.filter((d) => d.id !== id) })),
-  saveOffer: (id: string, offer: OfferDraft) =>
-    update((s) => log({ ...s, offers: { ...s.offers, [id]: offer } }, "studio", "حفظتَ مسودة عرض لفرصة مؤسسية.", "You saved a proposal draft for an institutional opportunity.")),
-  deleteOffer: (id: string) => update((s) => { const { [id]: _gone, ...offers } = s.offers; return { ...s, offers }; }),
+  saveOffer: (offer: OfferDraft) =>
+    update((s) => log({ ...s, proposals: [offer, ...s.proposals.filter((o) => o.id !== offer.id)] }, "studio", `حفظتَ مسودة عرض «${offer.title}».`, `You saved the proposal draft “${offer.title}”.`)),
+  deleteOffer: (id: string) => update((s) => ({ ...s, proposals: s.proposals.filter((o) => o.id !== id) })),
   saveRequest: (r: RequestDraft) => update((s) => ({ ...s, requests: [r, ...s.requests].slice(0, 10) })),
   deleteRequest: (id: string) => update((s) => ({ ...s, requests: s.requests.filter((r) => r.id !== id) })),
   saveProfile: (profile: State["profile"]) => update((s) => ({ ...s, profile })),
   saveSettings: (settings: State["settings"]) => update((s) => ({ ...s, settings })),
   readAll: (area: Activity["area"]) =>
-    update((s) => ({ ...s, demoNoticeRead: area === "studio" ? true : s.demoNoticeRead, activity: s.activity.map((a) => (a.area === area ? { ...a, read: true } : a)) })),
-  reset: () => update((s) => ({ ...initial, role: s.role })),
+    update((s) => ({ ...s, activity: s.activity.map((a) => (a.area === area ? { ...a, read: true } : a)) })),
+  reset() {
+    try { localStorage.removeItem(OLD_KEY); } catch { /* storage blocked */ }
+    return update((s) => ({ ...initial, role: s.role, settings: { ...initial.settings, country: s.settings.country } }));
+  },
 };

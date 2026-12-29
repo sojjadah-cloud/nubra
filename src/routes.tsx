@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type ReactElement } from "react";
-import { courses, experts, programmes } from "./data";
+import { consultations, courses, programmes } from "./data";
 
 const page = <M,>(load: () => Promise<M>, name: keyof M): ReactElement => {
   const C = lazy(async () => ({ default: (await load())[name] as ComponentType }));
@@ -23,8 +23,8 @@ export const publicRoutes: RouteDef[] = [
   { path: "explore", element: page(discover, "Explore") },
   { path: "courses", element: page(discover, "Courses") },
   { path: "courses/:id", element: page(details, "CourseDetails") },
-  { path: "experts", element: page(discover, "Experts") },
-  { path: "experts/:id", element: page(details, "ExpertProfile") },
+  { path: "experts", element: page(discover, "Consultations") },
+  { path: "experts/:id", element: page(details, "ConsultationDetails") },
   { path: "live", element: page(discover, "Live") },
   { path: "recorded", element: page(discover, "Recorded") },
   { path: "organisations", element: page(orgs, "Organisations") },
@@ -70,7 +70,7 @@ const isStatic = (p: string) => !/[:*]/.test(p);
 /** Everything the build turns into HTML. Workspace pages are prerendered as shells and marked noindex. */
 export const prerenderPaths = [
   ...publicRoutes.map((r) => `/${r.path}`).filter(isStatic),
-  ...programmes.map((p) => `/courses/${p.id}`), ...courses.map((c) => `/courses/${c.id}`), ...experts.map((e) => `/experts/${e.id}`),
+  ...programmes.map((p) => `/courses/${p.id}`), ...courses.map((c) => `/courses/${c.id}`), ...consultations.map((c) => `/experts/${c.id}`),
   ...learnRoutes.map((r) => `/${join("learn", r)}`).filter(isStatic), ...programmes.map((p) => `/learn/courses/${p.id}`),
   ...studioRoutes.map((r) => `/${join("studio", r)}`).filter(isStatic),
 ];

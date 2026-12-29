@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { watch } from "./watch";
@@ -9,8 +10,8 @@ test("search, filter, sort, paginate, and keep state in the URL", async ({ page 
   await expect(page).toHaveURL(/\/en\/explore\?q=/);
   await expect(page.getByRole("tab", { name: /Courses/ })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: /Courses/ }).press("ArrowRight");
-  await expect(page.getByRole("tab", { name: /Experts/ })).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Dr. Sara Al Harthi" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Consultations/ })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "AI and Arabic language technology" })).toBeVisible();
 
   await page.goto("/en/courses");
   await expect(page.getByRole("status").first()).toContainText("468 titles");
@@ -27,19 +28,19 @@ test("search, filter, sort, paginate, and keep state in the URL", async ({ page 
   await page.getByRole("button", { name: "Clear search and filters" }).click();
   await expect(page.locator(".result-count")).toContainText("468 titles");
 
-  await page.goto("/en/experts?verified=1&sort=price");
-  await expect(page.locator(".expert-card")).toHaveCount(4);
-  await expect(page.locator(".expert-card h3").first()).toHaveText("Noura Al Ghafri");
+  await page.goto("/en/experts?sort=price");
+  await expect(page.locator(".expert-card")).toHaveCount(8);
+  await expect(page.locator(".expert-card h3").first()).toHaveText("Energy and sustainability");
 });
 test("command search works from the keyboard and mega menu closes with Escape", async ({ page }) => {
   await page.goto("/en", { waitUntil: "networkidle" });
   await page.keyboard.press("Control+k");
-  const box = page.getByRole("combobox");
+  const box = page.getByRole("combobox", { name: "Search courses" });
   await expect(box).toBeFocused();
-  await box.fill("Mariam");
-  await expect(page.getByRole("option").first()).toContainText("Mariam");
+  await box.fill("platform security");
+  await expect(page.getByRole("listbox", { name: "Results" }).getByRole("option").first()).toContainText("Digital platform security");
   await box.press("Enter");
-  await expect(page).toHaveURL("/en/experts/mariam-al-hinai");
+  await expect(page).toHaveURL("/en/experts/digital-platform-security");
   const explore = page.getByRole("button", { name: "Explore" });
   await explore.click();
   await expect(page.locator(".mega-panel")).toBeVisible();
@@ -61,7 +62,7 @@ test("language switch keeps the page and is remembered", async ({ page, context 
 test("learner: gate, saving, lesson progress, and reset", async ({ page }) => {
   const problems = watch(page);
   await page.goto("/en/learn");
-  await expect(page.getByText("The showcase has no sign-in")).toBeVisible();
+  await expect(page.getByText("with no account or password")).toBeVisible();
   await page.getByRole("button", { name: "Open the learner workspace" }).click();
   await page.getByRole("button", { name: /Add: A Practical Introduction/ }).click();
   await page.getByRole("link", { name: "Start", exact: true }).click();
@@ -70,16 +71,16 @@ test("learner: gate, saving, lesson progress, and reset", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("1 of 6 lessons")).toBeVisible();
   await page.goto("/en/experts");
-  await page.getByRole("button", { name: "Save: Dr. Sara Al Harthi" }).click();
+  await page.getByRole("button", { name: "Save: AI and Arabic language technology" }).click();
   await page.goto("/en/learn/experts");
-  await expect(page.getByRole("heading", { name: "Dr. Sara Al Harthi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI and Arabic language technology" })).toBeVisible();
   await page.goto("/en/studio");
   await expect(page.getByText("This page belongs to the expert studio")).toBeVisible();
   await page.goto("/en/learn/settings");
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByRole("button", { name: "Delete the data" }).click();
   await page.goto("/en/learn/experts");
-  await expect(page.getByText("No saved experts yet")).toBeVisible();
+  await expect(page.getByText("No saved consultations yet")).toBeVisible();
   expect(problems).toEqual([]);
 });
 test("expert: course wizard validates, saves, resumes, and never claims to publish", async ({ page }) => {
@@ -98,31 +99,34 @@ test("expert: course wizard validates, saves, resumes, and never claims to publi
   await expect(page.getByText("6 seats for OMR 200")).toBeVisible();
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.getByRole("button", { name: "Save and continue" }).click();
-  await expect(page.getByText("Publishing needs a verified account")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Publish/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Save and close" }).click();
-  await expect(page).toHaveURL("/en/studio/courses");
+  await expect(page.getByText("Publishing requires completed verification")).toBeVisible();
+  await page.getByRole("link", { name: "Send to NUBRA for publishing" }).click();
+  await expect(page.getByLabel("Message")).toHaveValue(/Python for analysts[^]*OMR 40/);
+  await page.goBack();
+  await page.goto("/en/studio/courses");
   await page.getByRole("link", { name: "Python for analysts" }).click();
   await expect(page.getByLabel("Title in English")).toHaveValue("Python for analysts");
 });
 test("expert: sessions, offers, calculator, verification rule, profile, and poster", async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem("nubra.demo.v1")) localStorage.setItem("nubra.demo.v1", '{"role":"expert"}'); });
+  await page.addInitScript(() => { if (!localStorage.getItem("nubra.v1")) localStorage.setItem("nubra.v1", '{"role":"expert"}'); });
   await page.goto("/en/studio/sessions");
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Add session" }).click();
   await expect(page.getByText("Enter the session title.")).toBeVisible();
   await page.getByLabel("Session title").fill("Open Q&A");
   await page.getByLabel("Date").fill("2027-02-10");
   await page.getByLabel("Time in Muscat").fill("17:30");
   await page.getByLabel("Price in OMR").fill("8");
   await page.getByLabel("Seats").fill("20");
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Add session" }).click();
   await page.goto("/en/studio/bookings");
   await expect(page.getByRole("heading", { name: "Open Q&A" })).toBeVisible();
   await page.goto("/en/studio/offers");
+  await page.getByLabel("Proposal title").fill("AI lecture series");
   await page.getByLabel("How will you deliver").fill("Four lectures with practical exercises.");
   await page.getByLabel("Total amount").fill("900");
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Save proposal" }).click();
   await page.reload();
+  await page.getByRole("button", { name: "Edit: AI lecture series" }).click();
   await expect(page.getByLabel("Total amount")).toHaveValue("900");
   await page.goto("/en/studio/learners");
   await page.getByLabel("Paid seats").fill("10");
@@ -145,20 +149,23 @@ test("organisation request and contact form validate and stay honest about sendi
   await page.goto("/en/organisations?field=cybersecurity&topic=Awareness");
   await expect(page.getByLabel("Topic")).toHaveValue("Awareness");
   await expect(page.locator(".match .expert-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Save the draft" }).click();
+  await page.getByRole("button", { name: "Prepare the request" }).click();
   await expect(page.getByText("Choose the type of service.")).toBeVisible();
   await page.getByLabel("Type of service").selectOption("training");
-  await page.getByRole("button", { name: "Save the draft" }).click();
+  await page.getByRole("button", { name: "Prepare the request" }).click();
   await expect(page.locator(".drafts")).toContainText("Awareness");
+  await page.locator(".drafts").getByRole("link", { name: "Send" }).click();
+  await expect(page.getByLabel("Message")).toHaveValue(/Topic: Awareness/);
+  await page.goto("/en/faq");
   await page.goto("/en/contact");
   await page.getByRole("button", { name: "Copy the message" }).click();
   await expect(page.locator(".error")).toHaveCount(3);
   await page.getByLabel("Topic").selectOption({ index: 1 });
   await page.getByLabel("Name").fill("Test");
-  await page.getByLabel("Message").fill("When do you launch?");
+  await page.getByLabel("Message").fill("Which courses suit a small team?");
   await page.getByRole("button", { name: "Copy the message" }).click();
-  await expect(page.getByText("not sent yet")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("When do you launch?");
+  await expect(page.getByText("One step left")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Which courses suit a small team?");
 });
 test("mobile: bottom navigation, drawer, filter sheet, and two-tap wave", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -222,18 +229,56 @@ test("search works before the scripts load, and keeps text typed early", async (
 });
 test("rotating a phone never leaves the course steps wider than the screen", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("nubra.demo.v1", '{"role":"expert"}'));
+  await page.addInitScript(() => localStorage.setItem("nubra.v1", '{"role":"expert"}'));
   await page.goto("/en/studio/courses/new", { waitUntil: "networkidle" });
   for (let i = 0; i < 5; i++) for (const width of [1024, 390]) {
     await page.setViewportSize({ width, height: 860 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
-test("the demo opportunity reads as closed after its deadline", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2027-02-01T08:00:00Z"));
-  await page.addInitScript(() => localStorage.setItem("nubra.demo.v1", '{"role":"expert"}'));
-  await page.goto("/en/studio/opportunities");
-  await expect(page.getByText("Closed on")).toBeVisible();
+test.describe("a visitor in Riyadh", () => {
+  test.use({ timezoneId: "Asia/Riyadh" });
+  test("sees riyals everywhere, can change country, and drafts keep their currency", async ({ page }) => {
+    const problems = watch(page);
+    await page.goto("/en/courses/a-practical-introduction-to-machine-learning");
+    await expect(page.locator(".price-lg")).toHaveText("SAR 341");
+    await expect(page.getByText("Base price OMR 35")).toBeVisible();
+    await page.getByRole("link", { name: "Register for this course" }).click();
+    await expect(page.getByLabel("Topic")).toHaveValue("booking");
+    await expect(page.getByLabel("Message")).toHaveValue(/SAR 341/);
+    await page.addInitScript(() => { if (!localStorage.getItem("nubra.v1")) localStorage.setItem("nubra.v1", '{"role":"expert"}'); });
+    await page.goto("/en/studio/offers");
+    await page.getByLabel("Proposal title").fill("Governance workshop");
+    await page.getByLabel("How will you deliver").fill("Two days with practical exercises.");
+    await page.getByLabel("Total amount in SAR").fill("9000");
+    await page.getByRole("button", { name: "Save proposal" }).click();
+    await page.locator(".ws-bar").getByLabel("Country and currency").selectOption("AE");
+    await expect(page.getByLabel("Total amount in AED")).toBeVisible();
+    await expect(page.locator(".drafts")).toContainText("SAR 9,000");
+    await page.goto("/en/live");
+    await expect(page.locator(".live-row .price").first()).toHaveText(/^AED \d+$/);
+    await page.reload();
+    await expect(page.locator(".live-row .price").first()).toHaveText(/^AED \d+$/);
+    await page.locator(".site-header").getByLabel("Country and currency").selectOption("");
+    await expect(page.locator(".live-row .price").first()).toHaveText(/^SAR \d+$/);
+    await page.goto("/en");
+    await page.getByRole("button", { name: "Kuwait" }).click();
+    await expect(page.locator(".currency-card")).toContainText("KWD");
+    const { violations } = await new AxeBuilder({ page }).include(".site-footer").include(".currencies").include(".live-list").withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 860 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow at ${width}`).toBeLessThanOrEqual(0);
+      const [title, button] = await Promise.all([page.locator(".tickets h3").first().boundingBox(), page.locator(".tickets .btn").first().boundingBox()]);
+      expect(button!.y, `button covers the title at ${width}`).toBeGreaterThanOrEqual(title!.y + title!.height);
+    }
+    expect(problems).toEqual([]);
+  });
+  test("prices still appear when the scripts never load", async ({ page }) => {
+    await page.route("**/assets/index-*.js", (route) => route.abort());
+    await page.goto("/en/live");
+    await expect(page.locator(".live-row .price").first()).toHaveCSS("opacity", "1", { timeout: 6000 });
+  });
 });
 test("the tile wave moves by itself, answers a tap, and can be paused", async ({ page }) => {
   await page.goto("/en", { waitUntil: "networkidle" });

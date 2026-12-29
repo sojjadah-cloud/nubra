@@ -1,0 +1,242 @@
+[
+ {
+  "id": "artificial-intelligence",
+  "field": "ai-and-data",
+  "title": {
+   "ar": "الذكاء الاصطناعي ومعالجة العربية",
+   "en": "AI and Arabic language technology"
+  },
+  "audience": {
+   "ar": "للفرق التي تبني حلول ذكاء اصطناعي مسؤولة",
+   "en": "For teams building responsible AI"
+  },
+  "about": {
+   "ar": "تعلم آلي ومعالجة للغة العربية: من تحديد المشكلة المناسبة إلى اختيار النموذج والبيانات وضوابط الاستخدام المسؤول.",
+   "en": "Machine learning and Arabic NLP: from choosing the right problem to selecting a model, data, and safeguards for responsible use."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة ذكاء اصطناعي للفرق",
+     "en": "AI consultation for teams"
+    },
+    "minutes": 60,
+    "price": 25
+   },
+   {
+    "title": {
+     "ar": "محاضرة: مدخل التعلم الآلي",
+     "en": "Lecture: Introduction to Machine Learning"
+    },
+    "minutes": 90,
+    "price": 40
+   }
+  ]
+ },
+ {
+  "id": "strategy-and-entrepreneurship",
+  "field": "admin-leadership",
+  "title": {
+   "ar": "الاستراتيجية وريادة الأعمال",
+   "en": "Strategy and entrepreneurship"
+  },
+  "audience": {
+   "ar": "للشركات الناشئة العُمانية والخليجية",
+   "en": "For Omani and Gulf startups"
+  },
+  "about": {
+   "ar": "وضوح في الاستراتيجية ونموذج العمل، وخطة تسويق رقمي تناسب السوق العُماني والخليجي.",
+   "en": "A clear strategy and business model, with a digital marketing plan that fits the Omani and Gulf market."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة استراتيجية شركة ناشئة",
+     "en": "Startup strategy consultation"
+    },
+    "minutes": 60,
+    "price": 20
+   },
+   {
+    "title": {
+     "ar": "محاضرة: التسويق الرقمي في الخليج",
+     "en": "Lecture: Digital Marketing in the Gulf"
+    },
+    "minutes": 75,
+    "price": 30
+   }
+  ]
+ },
+ {
+  "id": "digital-platform-security",
+  "field": "cybersecurity",
+  "title": {
+   "ar": "أمن المنصات الرقمية",
+   "en": "Digital platform security"
+  },
+  "audience": {
+   "ar": "لحماية المنصات وتوعية الفرق",
+   "en": "Protecting platforms and training teams"
+  },
+  "about": {
+   "ar": "مراجعة لأهم مخاطر منصتك الرقمية وأولويات معالجتها، مع توعية عملية لفريقك.",
+   "en": "A review of your platform's main risks and what to fix first, with practical awareness for your team."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة أمن منصة رقمية",
+     "en": "Digital platform security consultation"
+    },
+    "minutes": 60,
+    "price": 30
+   }
+  ]
+ },
+ {
+  "id": "public-health",
+  "field": "health-safety",
+  "title": {
+   "ar": "الصحة العامة",
+   "en": "Public health"
+  },
+  "audience": {
+   "ar": "للجهات والمجتمعات والمدارس",
+   "en": "For organisations, communities, and schools"
+  },
+  "about": {
+   "ar": "الوقاية والتغذية المجتمعية بلغة واضحة. محتوى تثقيفي لا يغني عن استشارة طبية فردية.",
+   "en": "Prevention and community nutrition in plain language. Educational content, not individual medical advice."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "محاضرة: أساسيات الصحة العامة",
+     "en": "Lecture: Public Health Fundamentals"
+    },
+    "minutes": 60,
+    "price": 18
+   }
+  ]
+ },
+ {
+  "id": "curriculum-and-e-learning",
+  "field": "education-youth",
+  "title": {
+   "ar": "المناهج والتعلم الإلكتروني",
+   "en": "Curriculum and e-learning"
+  },
+  "audience": {
+   "ar": "للمعلمين ومصممي الدورات",
+   "en": "For teachers and course designers"
+  },
+  "about": {
+   "ar": "تصميم المناهج وتجربة التعلم الإلكتروني بالعربية والإنجليزية، بأهداف قابلة للقياس.",
+   "en": "Curriculum design and bilingual e-learning, built on measurable objectives."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة تصميم دورة إلكترونية",
+     "en": "Online course design consultation"
+    },
+    "minutes": 45,
+    "price": 15
+   },
+   {
+    "title": {
+     "ar": "محاضرة: مناهج حديثة",
+     "en": "Lecture: Modern Curricula"
+    },
+    "minutes": 60,
+    "price": 22
+   }
+  ]
+ },
+ {
+  "id": "corporate-governance",
+  "field": "law-compliance",
+  "title": {
+   "ar": "قانون الشركات والحوكمة",
+   "en": "Corporate law and governance"
+  },
+  "audience": {
+   "ar": "لأصحاب الشركات ومجالس الإدارة",
+   "en": "For company owners and boards"
+  },
+  "about": {
+   "ar": "أساسيات حوكمة الشركات والمسؤوليات القانونية. محتوى تعليمي وليس استشارة قانونية ملزمة.",
+   "en": "The essentials of corporate governance and legal duties. Educational content, not binding legal advice."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "جلسة تعليمية: حوكمة الشركات",
+     "en": "Educational session: Corporate Governance"
+    },
+    "minutes": 60,
+    "price": 35
+   }
+  ]
+ },
+ {
+  "id": "energy-and-sustainability",
+  "field": "engineering-technical",
+  "title": {
+   "ar": "الطاقة والاستدامة",
+   "en": "Energy and sustainability"
+  },
+  "audience": {
+   "ar": "لمشاريع الطاقة الشمسية في عُمان",
+   "en": "For solar projects in Oman"
+  },
+  "about": {
+   "ar": "الطاقة المتجددة ومشاريع الطاقة الشمسية في الظروف العُمانية، من الفكرة إلى التشغيل.",
+   "en": "Renewable energy and solar projects in Omani conditions, from idea to operation."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "محاضرة: الطاقة الشمسية في عُمان",
+     "en": "Lecture: Solar Energy in Oman"
+    },
+    "minutes": 60,
+    "price": 12
+   }
+  ]
+ },
+ {
+  "id": "islamic-banking",
+  "field": "management-hr-marketing-finance",
+  "title": {
+   "ar": "المصرفية الإسلامية",
+   "en": "Islamic banking"
+  },
+  "audience": {
+   "ar": "للمؤسسات المالية والدارسين",
+   "en": "For financial institutions and students"
+  },
+  "about": {
+   "ar": "صيغ التمويل الإسلامي وحوكمته ومحاسبته. محتوى تعليمي وليس نصيحة مالية شخصية.",
+   "en": "Islamic finance modes, governance, and accounting. Educational content, not personal financial advice."
+  },
+  "services": [
+   {
+    "title": {
+     "ar": "استشارة تعليمية مصرفية إسلامية",
+     "en": "Islamic banking educational consultation"
+    },
+    "minutes": 60,
+    "price": 28
+   },
+   {
+    "title": {
+     "ar": "محاضرة: حوكمة التمويل الإسلامي",
+     "en": "Lecture: Islamic Finance Governance"
+    },
+    "minutes": 75,
+    "price": 32
+   }
+  ]
+ }
+]

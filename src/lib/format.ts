@@ -1,3 +1,4 @@
+import { convert, currencies, symbol, type CurrencyCode, type Rates } from "./currency";
 import type { Lang } from "./i18n";
 
 const locale = (lang: Lang) => (lang === "ar" ? "ar-OM-u-nu-arab-ca-gregory" : "en-GB");
@@ -5,8 +6,13 @@ const locale = (lang: Lang) => (lang === "ar" ? "ar-OM-u-nu-arab-ca-gregory" : "
 export const number = (value: number, lang: Lang, digits = 0) =>
   new Intl.NumberFormat(locale(lang), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 
-export const money = (value: number, lang: Lang) =>
-  lang === "ar" ? `${number(value, lang)} ر.ع.` : `OMR ${number(value, lang)}`;
+const label = (text: string, code: CurrencyCode, lang: Lang) => (lang === "ar" ? `${text} ${symbol(code, lang)}` : `${symbol(code, lang)} ${text}`);
+/** A catalogue price in rials, shown in the visitor's currency. */
+export const money = (rials: number, lang: Lang, code: CurrencyCode = "OMR", rates?: Rates) =>
+  label(new Intl.NumberFormat(locale(lang), { maximumFractionDigits: currencies[code].digits }).format(convert(rials, code, rates)), code, lang);
+/** An amount someone typed in a currency of their own: shown as typed, never converted. */
+export const amount = (value: number, lang: Lang, code: CurrencyCode) =>
+  label(new Intl.NumberFormat(locale(lang), { maximumFractionDigits: 3 }).format(value), code, lang);
 
 export const date = (value: string | number | Date, lang: Lang) =>
   new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Muscat" }).format(new Date(value));

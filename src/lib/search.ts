@@ -1,4 +1,4 @@
-import { courses, experts, fieldOf, live, programmes, recordings, type Course, type Expert } from "../data";
+import { consultations, courses, fieldOf, live, programmes, recordings, type Consultation, type Course } from "../data";
 
 /** Folds Arabic spelling variants, diacritics, and the definite article so both scripts match loosely. */
 export function normalize(value: string) {
@@ -21,7 +21,7 @@ const run = <T,>(entries: { item: T; hay: string }[], query: string) => {
 };
 
 const courseIndex = index(courses, (c) => `${c.ar} ${c.en} ${fieldText(c.field)}`);
-const expertIndex = index(experts, (e) => `${e.name.ar} ${e.name.en} ${e.title.ar} ${e.title.en} ${e.city.ar} ${e.city.en} ${fieldText(e.field)}`);
+const consultationIndex = index(consultations, (c) => `${c.title.ar} ${c.title.en} ${c.services.map((x) => `${x.title.ar} ${x.title.en}`).join(" ")} ${fieldText(c.field)}`);
 const both = (x: { title: { ar: string; en: string }; field: string }) => `${x.title.ar} ${x.title.en} ${fieldText(x.field)}`;
 const liveIndex = index(live, both), recIndex = index(recordings, both), progIndex = index(programmes, both);
 
@@ -32,7 +32,7 @@ export function searchCourses(query: string): Course[] {
   const direct = (c: Course) => (matches(normalize(`${c.ar} ${c.en}`), terms) ? 0 : 1);
   return found.map((c) => [direct(c), c] as const).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
 }
-export const searchExperts = (query: string): Expert[] => run(expertIndex, query);
+export const searchConsultations = (query: string): Consultation[] => run(consultationIndex, query);
 export const searchLive = (query: string) => run(liveIndex, query);
 export const searchRecordings = (query: string) => run(recIndex, query);
 export const searchProgrammes = (query: string) => run(progIndex, query);

@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { SearchForm } from "../../components/site";
-import { ExpertCard, LiveRow, ProgrammeCard } from "../../components/cards";
+import { ConsultationCard, LiveRow, ProgrammeCard } from "../../components/cards";
 import { FieldTile, TileWave, Words } from "../../components/Tiles";
 import { Voiceprint } from "../../components/Wave";
 import { Icon } from "../../components/Icon";
-import { Badge, ButtonLink, Counter, DemoTag, L, Reveal, SectionHead, Stars, Tabs } from "../../components/ui";
-import { courses, experts, fields, isVerified, live, programmes } from "../../data";
+import { ButtonLink, Counter, L, Reveal, SectionHead, Tabs } from "../../components/ui";
+import { consultations, courses, fields, live, programmes } from "../../data";
 import { trustRules } from "../../data/rules";
 import { useLang } from "../../lib/i18n";
+import { findCountry } from "../../lib/currency";
 import { Seo } from "../../lib/seo";
+import { actions, useStore } from "../../lib/store";
 
 const peak = Math.max(...fields.map((f) => f.count));
 
@@ -34,9 +36,6 @@ type Who = keyof typeof journeys;
 export function Home() {
   const { t, pick, n, lang, count } = useLang();
   const [who, setWho] = useState<Who>("learner");
-  const verified = experts.filter(isVerified);
-  const spotlight = verified[0]!;
-  const voices = [experts[4]!, experts[1]!, experts[2]!];
   const schedule = live.slice().sort((a, b) => a.time.localeCompare(b.time));
   return (
     <>
@@ -55,8 +54,8 @@ export function Home() {
       </ul></section>
 
       <section className="band"><div className="wrap">
-        <SectionHead title={t("خبراء بتوثيق كامل", "Fully verified experts")} note={<>{t("الهوية والمؤهل والخبرة، كلٌّ بشارته.", "Identity, qualification, and experience, each with its own badge.")} <DemoTag /></>} action={<ButtonLink to="/experts" variant="quiet" arrow>{t("كل الخبراء", "All experts")}</ButtonLink>} />
-        <Reveal className="grid-experts" stagger>{verified.map((e) => <ExpertCard key={e.id} expert={e} />)}</Reveal>
+        <SectionHead title={t("استشارة في صميم تخصصك", "Consultations in your field")} note={t("جلسة خاصة لك أو لفريقك، بسعر واضح ومدة محددة.", "A private session for you or your team, with a clear price and length.")} action={<ButtonLink to="/experts" variant="quiet" arrow>{t("كل الاستشارات", "All consultations")}</ButtonLink>} />
+        <Reveal className="grid-experts" stagger>{consultations.slice(0, 4).map((c) => <ConsultationCard key={c.id} consultation={c} />)}</Reveal>
       </div></section>
 
       <section className="band band-cream"><div className="wrap index-layout">
@@ -76,7 +75,7 @@ export function Home() {
       </div></section>
 
       <section className="band band-line"><div className="wrap">
-        <SectionHead title={t("جلسات مباشرة مع الخبراء", "Live sessions with experts")} note={t("المواعيد بتوقيت مسقط، وتُعلن التواريخ عند فتح الحجز.", "Times are Muscat time. Dates are announced when booking opens.")} action={<ButtonLink to="/live" variant="quiet" arrow>{t("كل الجلسات", "All sessions")}</ButtonLink>} />
+        <SectionHead title={t("جلسات مباشرة مع الخبراء", "Live sessions with experts")} note={t("المواعيد بتوقيت مسقط. اطلب مقعدك ونتفق معك على التاريخ.", "Times are Muscat time. Request a seat and we will agree the date with you.")} action={<ButtonLink to="/live" variant="quiet" arrow>{t("كل الجلسات", "All sessions")}</ButtonLink>} />
         <Reveal as="ul" className="live-list tickets" stagger>{schedule.map((s) => <LiveRow key={s.id} session={s} />)}</Reveal>
       </div></section>
 
@@ -95,28 +94,38 @@ export function Home() {
       </div></section>
 
       <section className="band band-cream"><div className="wrap spotlight">
-        <div className="spotlight-voice"><Voiceprint seed={spotlight.id} bars={39} className="big" /></div>
+        <div className="spotlight-voice"><Voiceprint seed="nubra-expert" bars={39} className="big" /></div>
         <div>
-          <h2>{t("هكذا يظهر الخبير على نُبرا", "How an expert appears on NUBRA")}</h2>
-          <p className="lead">{t("لا نعرض قصص نجاح قبل حدوثها. هذا ملف تجريبي يوضح ما سيراه المتعلم: ما وُثّق، وما قيل، وما يُقدَّم.", "We do not show success stories before they happen. This demo profile shows what a learner will see: what is verified, what was said, and what is offered.")}</p>
-          <div className="spot-card"><h3>{pick(spotlight.name)} <DemoTag /></h3><p className="dim">{pick(spotlight.title)}</p>
-            <p className="chips"><Badge on>{t("الهوية", "Identity")}</Badge><Badge on>{t("المؤهل", "Qualification")}</Badge><Badge on>{t("الخبرة", "Experience")}</Badge></p>
-            <div className="row"><ButtonLink to={`/experts/${spotlight.id}`} arrow>{t("افتح الملف", "Open the profile")}</ButtonLink><ButtonLink to="/studio" variant="quiet">{t("جرّب استوديو الخبير", "Try the expert studio")}</ButtonLink></div></div>
+          <h2>{t("خبرتك تستحق أن تُسمع", "Your expertise deserves to be heard")}</h2>
+          <p className="lead">{t("الانضمام مجاني. ثلاث شارات منفصلة تقول للمتعلم ما وُثّق عنك بالضبط.", "Joining is free. Three separate badges tell learners exactly what has been verified about you.")}</p>
+          <div className="spot-card"><ul className="facts"><li><Icon name="user" /><span><b>{t("الهوية", "Identity")}</b> {t("أنت من تقول إنك هو.", "You are who you say you are.")}</span></li><li><Icon name="rosette" /><span><b>{t("المؤهل", "Qualification")}</b> {t("مؤهلك يطابق شهاداتك.", "Your qualification matches your certificates.")}</span></li><li><Icon name="briefcase" /><span><b>{t("الخبرة", "Experience")}</b> {t("مسيرتك المهنية موثّقة.", "Your professional record is documented.")}</span></li></ul>
+            <div className="row"><ButtonLink to="/studio" arrow>{t("افتح استوديو الخبير", "Open the expert studio")}</ButtonLink><ButtonLink to="/trust" variant="quiet">{t("كيف نتحقق؟", "How we verify")}</ButtonLink></div></div>
         </div>
       </div></section>
 
       <MoneyStory />
 
-      <section className="band band-line"><div className="wrap">
-        <SectionHead title={t("كيف ستُعرض آراء المشاركين", "How participant reviews will read")} note={t("تقييمات تجريبية من ملفات العرض، وليست آراء عملاء حقيقيين.", "Demo reviews from the showcase profiles, not real customer opinions.")} />
-        <Reveal className="quotes" stagger>{voices.map((e) => <figure key={e.id}><Stars value={e.reviews[0]!.stars} /><blockquote>{pick(e.reviews[0]!.text)}</blockquote><figcaption>{t("عن ", "About ")}<L to={`/experts/${e.id}`}>{pick(e.name)}</L> <DemoTag /></figcaption></figure>)}</Reveal>
-      </div></section>
+      <Currencies />
 
       <section className="band cta-band"><div className="wrap">
-        <div><h2>{t("ابدأ من حيث أنت", "Start from where you are")}</h2><p>{t("احفظ ما يهمك الآن، أو جهّز دورتك الأولى قبل الإطلاق.", "Save what interests you now, or prepare your first course before launch.")}</p></div>
-        <div className="row"><ButtonLink to="/explore" variant="primary" size="lg">{t("ابحث عن دورة أو خبير", "Find a course or expert")}</ButtonLink><ButtonLink to="/studio/courses/new" variant="secondary" size="lg">{t("جهّز دورتك", "Prepare your course")}</ButtonLink></div>
+        <div><h2>{t("ابدأ من حيث أنت", "Start from where you are")}</h2><p>{t("احفظ ما يهمك، أو شارك خبرتك في دورتك الأولى.", "Save what interests you, or share your expertise in a first course.")}</p></div>
+        <div className="row"><ButtonLink to="/explore" variant="primary" size="lg">{t("ابحث عن دورة أو استشارة", "Find a course or consultation")}</ButtonLink><ButtonLink to="/studio/courses/new" variant="secondary" size="lg">{t("جهّز دورتك", "Prepare your course")}</ButtonLink></div>
       </div></section>
     </>
+  );
+}
+const shown = ["OM", "SA", "AE", "QA", "BH", "KW", "EG", "GB"];
+/** Pick a country and the whole site changes currency; the price beside it is a real one. */
+function Currencies() {
+  const { t, lang, country, money, pick, currencyName } = useLang();
+  const { settings } = useStore();
+  const sample = consultations[0]!.services[0]!;
+  return (
+    <section className="band band-line"><div className="wrap currencies">
+      <div><h2>{t("أسعار بعملة دولتك", "Prices in your own currency")}</h2><p className="lead">{t("نعرف دولتك من توقيت جهازك ونعرض كل سعر بعملتها. تتصفح من بلد آخر؟ غيّرها من هنا.", "We read your country from your device's time zone and show every price in its currency. Browsing from elsewhere? Change it here.")}</p>
+        <div className="country-chips" role="group" aria-label={t("اختر الدولة", "Choose a country")}>{shown.map((id) => <button key={id} type="button" aria-pressed={country === id} onClick={() => actions.saveSettings({ ...settings, country: id })}>{findCountry(id)![lang]}</button>)}</div></div>
+      <div className="currency-card" aria-live="polite"><p>{pick(sample.title)}</p><p className="price-lg" key={country}>{money(sample.price)}</p><p>{currencyName()}</p></div>
+    </div></section>
   );
 }
 function useMoneySteps(expert: boolean) {
@@ -131,13 +140,13 @@ function useMoneySteps(expert: boolean) {
 const stepIcon = ["wallet", "lock", "live", "check"] as const;
 /** The payment path told by scrolling: the section stays in place while the money moves along it. */
 function MoneyStory() {
-  const { t } = useLang();
+  const { t, currencySign } = useLang();
   const steps = useMoneySteps(false);
   return (
     <section className="story"><div className="story-pin"><div className="wrap">
       <SectionHead title={t("أين يذهب مبلغك؟", "Where does your money go?")} note={t("المسار نفسه لكل حجز ولكل عقد.", "The same path for every booking and every contract.")} action={<ButtonLink to="/trust" variant="outline-light" arrow>{t("كل قواعد الثقة", "All trust rules")}</ButtonLink>} />
       <div className="story-track">
-        <span className="rail" aria-hidden="true"><span><i>{t("ر.ع", "OMR")}</i></span></span>
+        <span className="rail" aria-hidden="true"><span><i>{currencySign}</i></span></span>
         <ol>{steps.map(([a, b], i) => <li key={i} className={`story-step step-${i}`}><Icon name={stepIcon[i]!} size={30} /><h3>{a}</h3><p>{b}</p></li>)}</ol>
       </div>
     </div></div></section>

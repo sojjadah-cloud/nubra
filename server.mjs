@@ -12,6 +12,17 @@ const security = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
+/* Exchange rates per Omani rial, refreshed once a day. dist/rates.json is the fallback. */
+let rates = null;
+async function refreshRates() {
+  try {
+    const codes = Object.keys(JSON.parse(await readFile(join(root, "rates.json"), "utf8")).rates);
+    const res = await fetch("https://open.er-api.com/v6/latest/OMR", { signal: AbortSignal.timeout(10_000) });
+    const body = await res.json();
+    if (!res.ok || body.result !== "success" || body.base_code !== "OMR") throw new Error(`rates: ${res.status}`);
+    rates = JSON.stringify({ updated: new Date(body.time_last_update_unix * 1000).toISOString().slice(0, 10), rates: Object.fromEntries(codes.filter((c) => body.rates[c] > 0).map((c) => [c, body.rates[c]])) });
+  } catch (error) { console.warn("Exchange rates not refreshed, keeping the last ones:", error.message); }
+}
 const isFile = async (path) => { try { return (await stat(path)).isFile(); } catch { return false; } };
 
 const server = createServer(async (req, res) => {
@@ -21,6 +32,7 @@ const server = createServer(async (req, res) => {
     let path, query;
     try { const url = new URL(req.url, "http://local"); path = decodeURIComponent(url.pathname); query = url.search; } catch { return send(400, {}, "Bad request"); }
     if (path === "/healthz") return send(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" }, "ok");
+    if (path === "/rates.json" && rates) return send(200, { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" }, rates);
     if (path.length > 1 && path.endsWith("/")) return send(308, { Location: encodeURI("/" + path.replace(/^\/+|\/+$/g, "")) + query }, "");
     let file = resolve(join(root, path)), status = 200;
     if ((file !== root && !file.startsWith(root + sep)) || path.includes("\0")) return send(400, {}, "Bad request");
@@ -40,4 +52,6 @@ const server = createServer(async (req, res) => {
   } catch (error) { console.error(error); if (!res.headersSent) send(500, { "Content-Type": "text/plain" }, "Server error"); else res.end(); }
 });
 server.listen(port, "0.0.0.0", () => console.log(`NUBRA listening on ${port}`));
+void refreshRates();
+setInterval(refreshRates, 24 * 3600 * 1000).unref();
 process.on("SIGTERM", () => server.close(() => process.exit(0)));

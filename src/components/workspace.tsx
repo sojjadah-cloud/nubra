@@ -5,7 +5,7 @@ import { useLang, usePath, type Tx } from "../lib/i18n";
 import { Seo } from "../lib/seo";
 import { actions, useStore, type State } from "../lib/store";
 import { Icon, type IconName } from "./Icon";
-import { Brand, LangSwitch } from "./site";
+import { Brand, CountrySwitch, LangSwitch } from "./site";
 import { Button, Crumbs, L, Modal, NL, Skeleton } from "./ui";
 
 type Item = { to: string; icon: IconName } & Tx;
@@ -21,7 +21,7 @@ const menus: Record<Role, { home: string; name: Tx; groups: Group[] }> = {
         { to: "/learn/courses", icon: "book", ar: "تعلّمي", en: "My learning" },
         { to: "/learn/sessions", icon: "live", ar: "جلساتي القادمة", en: "Upcoming sessions" },
         { to: "/learn/recorded", icon: "play", ar: "محاضراتي المسجلة", en: "Recorded lectures" },
-        { to: "/learn/experts", icon: "user", ar: "الخبراء المحفوظون", en: "Saved experts" }] },
+        { to: "/learn/experts", icon: "user", ar: "استشارات محفوظة", en: "Saved consultations" }] },
       { title: { ar: "الحساب", en: "Account" }, items: [
         { to: "/learn/certificates", icon: "rosette", ar: "الشهادات", en: "Certificates" },
         { to: "/learn/notifications", icon: "bell", ar: "الإشعارات", en: "Notifications" },
@@ -33,7 +33,7 @@ const menus: Record<Role, { home: string; name: Tx; groups: Group[] }> = {
     groups: [
       { title: { ar: "النشر والمحتوى", en: "Publishing & content" }, items: [
         { to: "/studio", icon: "home", ar: "نظرة عامة", en: "Overview" },
-        { to: "/studio/courses", icon: "book", ar: "دوراتي ومحاضراتي", en: "Published courses" },
+        { to: "/studio/courses", icon: "book", ar: "دوراتي ومحاضراتي", en: "My courses" },
         { to: "/studio/courses/new", icon: "bookPlus", ar: "إنشاء دورة", en: "Create a course" },
         { to: "/studio/sessions", icon: "live", ar: "جلساتي المباشرة", en: "My sessions" },
         { to: "/studio/poster", icon: "calendar", ar: "بوستر الدورة القادمة", en: "Course poster" }] },
@@ -60,7 +60,7 @@ function SideNav({ role }: { role: Role }) {
   const { pick, t, n } = useLang();
   const s = useStore();
   const area = role === "learner" ? "learn" : "studio";
-  const unread = s.activity.filter((a) => a.area === area && !a.read).length + (role === "expert" && !s.demoNoticeRead ? 1 : 0);
+  const unread = s.activity.filter((a) => a.area === area && !a.read).length;
   const nav = useRef<HTMLElement>(null);
   const path = usePath();
   /* The studio menu can be taller than the screen: keep the current page in view. */
@@ -75,7 +75,7 @@ function SideNav({ role }: { role: Role }) {
   );
 }
 
-/** Role gate. This is a preview switch, not authentication, and it says so. */
+/** Picks which workspace this device shows. It is not authentication: nothing private is behind it. */
 function Gate({ role }: { role: Role }) {
   const { t, pick } = useLang();
   const current = useStore().role;
@@ -83,7 +83,7 @@ function Gate({ role }: { role: Role }) {
     <main id="main" tabIndex={-1} className="gate"><div className="wrap">
       <Brand />
       <h1>{current ? t(`هذه الصفحة في ${pick(menus[role].name)}`, `This page belongs to the ${menus[role].name.en.toLowerCase()}`) : pick(menus[role].name)}</h1>
-      <p className="lead">{t("لا يوجد تسجيل دخول في نسخة العرض. افتح المساحة لتجرّبها: ما تكتبه يُحفظ في هذا المتصفح فقط، ولا يصل إلى نُبرا.", "The showcase has no sign-in. Open the workspace to try it. What you enter is saved in this browser only and is not sent to NUBRA.")}</p>
+      <p className="lead">{t("ابدأ مباشرة بلا حساب ولا كلمة مرور. ما تحفظه يبقى على هذا الجهاز وحده.", "Start right away, with no account or password. What you save stays on this device only.")}</p>
       <div className="row"><Button size="lg" onClick={() => actions.setRole(role)}>{role === "learner" ? t("افتح مساحة المتعلم", "Open the learner workspace") : t("افتح استوديو الخبير", "Open the expert studio")}</Button>
         <L to="/" className="btn btn-quiet btn-lg"><span>{t("العودة للرئيسية", "Back to home")}</span></L></div>
     </div></main>
@@ -107,8 +107,8 @@ export function WorkspaceLayout({ role }: { role: Role }) {
       <div className="ws-main">
         <header className="ws-bar">
           <button type="button" className="icon-btn ws-menu" onClick={() => setMenu(true)} aria-label={t("قائمة المساحة", "Workspace menu")}><Icon name="menu" /></button>
-          <p className="ws-mode"><span className="tag tag-demo">{t("وضع التجربة", "Preview mode")}</span><span className="dim">{t("محفوظ في هذا المتصفح فقط", "Saved in this browser only")}</span></p>
-          <div className="row"><LangSwitch />
+          <p className="ws-mode"><Icon name="check" size={18} /><span className="dim">{t("محفوظ على هذا الجهاز", "Saved on this device")}</span></p>
+          <div className="row"><CountrySwitch /><LangSwitch />
             <L to={menus[otherRole].home} onClick={() => actions.setRole(otherRole)} className="btn btn-quiet btn-sm ws-switch"><span>{pick(menus[otherRole].name)}</span></L>
             <L to="/" onClick={() => actions.setRole(null)} className="btn btn-secondary btn-sm"><Icon name="exit" size={18} /><span>{t("خروج", "Exit")}</span></L></div>
         </header>
@@ -143,7 +143,6 @@ export function ActivityList({ area }: { area: "learn" | "studio" }) {
   const { pick, t, date } = useLang();
   const s = useStore();
   const items = s.activity.filter((a) => a.area === area).map((a) => ({ id: a.id, text: pick(a.text), when: date(a.at), read: a.read }));
-  if (area === "studio") items.push({ id: "demo", text: t("مثال تجريبي: طلب تحقق قيد المراجعة البشرية.", "Demo example: a verification request is in human review."), when: date("2026-12-21T08:00:00Z"), read: s.demoNoticeRead });
   if (!items.length) return null;
   return <ul className="activity">{items.map((a) => <li key={a.id} className={a.read ? "" : "unread"}><span>{!a.read && <span className="sr-only">{t("غير مقروء: ", "Unread: ")}</span>}{a.text}</span><small className="dim">{a.when}</small></li>)}</ul>;
 }

@@ -38,7 +38,7 @@ async function draw(canvas: HTMLCanvasElement, v: Record<"title" | "venue" | "ci
   c.textAlign = "end"; c.font = `400 30px ${family}, sans-serif`; c.fillStyle = "rgba(255,255,255,.72)"; c.fillText(footer, rtl ? 90 : W - 90, H - 80);
 }
 export function PosterPage() {
-  const { t, dir, date, money, time } = useLang();
+  const { t, dir, date, amount, currency, currencyName, time } = useLang();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [v, setV] = useState({ title: "", name: "", city: "", venue: "", date: "", time: "", price: "", kit: "" });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
@@ -46,10 +46,10 @@ export function PosterPage() {
     const timer = setTimeout(() => {
       if (!canvas.current) return;
       const when = v.date ? date(`${v.date}T08:00:00Z`) + (v.time ? t("، ", ", ") + time(v.time) : "") : "";
-      void draw(canvas.current, { ...v, title: v.title.trim() || t("عنوان دورتك القادمة", "Your upcoming course title"), when, price: Number(v.price) > 0 ? money(Number(v.price)) : "" }, dir === "rtl", t("للخبرةِ صوتٌ يُسمَع", "Where Expertise Finds Its Voice"));
+      void draw(canvas.current, { ...v, title: v.title.trim() || t("عنوان دورتك القادمة", "Your upcoming course title"), when, price: Number(v.price) > 0 ? amount(Number(v.price)) : "" }, dir === "rtl", t("للخبرةِ صوتٌ يُسمَع", "Where Expertise Finds Its Voice"));
     }, 120);
     return () => clearTimeout(timer);
-  }, [v, t, dir, date, money, time]);
+  }, [v, t, dir, date, amount, time]);
   const download = () => canvas.current?.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -61,7 +61,7 @@ export function PosterPage() {
     <WsPage title={t("بوستر الدورة القادمة", "Course poster")} lead={t("اكتب التفاصيل ونزّل صورة جاهزة للمشاركة. تتبع لغة البوستر لغة الموقع.", "Enter the details and download a share-ready image. The poster follows the site language.")}>
       <div className="editor"><Panel title={t("التفاصيل", "Details")}><div className="form"><Input label={t("عنوان الدورة", "Course title")} maxLength={90} value={v.title} onChange={set("title")} /><Input label={t("اسم المحاضر", "Lecturer")} maxLength={50} value={v.name} onChange={set("name")} />
         <div className="form-2"><Input label={t("المدينة", "City")} maxLength={30} value={v.city} onChange={set("city")} /><Input label={t("المكان", "Venue")} maxLength={40} value={v.venue} onChange={set("venue")} /><Input label={t("التاريخ", "Date")} type="date" value={v.date} onChange={set("date")} /><Input label={t("الوقت", "Time")} type="time" value={v.time} onChange={set("time")} /></div>
-        <Input label={t("السعر بالريال العُماني", "Price in OMR")} type="number" min="1" inputMode="decimal" value={v.price} onChange={set("price")} /><Textarea label={t("الحقيبة التدريبية", "Training package")} optional maxLength={110} rows={2} value={v.kit} onChange={set("kit")} /></div></Panel>
+        <Input label={t(`السعر (${currencyName()})`, `Price in ${currency}`)} type="number" min="1" step="any" inputMode="decimal" value={v.price} onChange={set("price")} /><Textarea label={t("الحقيبة التدريبية", "Training package")} optional maxLength={110} rows={2} value={v.kit} onChange={set("kit")} /></div></Panel>
         <Panel title={t("المعاينة", "Preview")} action={<Button size="sm" icon="download" disabled={!v.title.trim()} onClick={download}>{t("نزّل الصورة", "Download image")}</Button>}><canvas ref={canvas} width={W} height={H} className="poster" role="img" aria-label={t("معاينة البوستر", "Poster preview")} /></Panel></div>
     </WsPage>
   );

@@ -2,13 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { watch } from "./watch";
 
-const publicPaths = ["/", "/explore", "/explore?q=AI", "/courses", "/courses?field=cybersecurity", "/courses/a-practical-introduction-to-machine-learning", "/courses/python-programming", "/experts", "/experts/sara-al-harthi", "/live", "/recorded", "/organisations", "/about", "/trust", "/faq", "/contact", "/workspace"];
+const publicPaths = ["/", "/explore", "/explore?q=AI", "/courses", "/courses?field=cybersecurity", "/courses/a-practical-introduction-to-machine-learning", "/courses/python-programming", "/experts", "/experts/artificial-intelligence", "/live", "/recorded", "/organisations", "/about", "/trust", "/faq", "/contact", "/workspace"];
 const learn = ["", "/courses", "/courses/a-practical-introduction-to-machine-learning", "/sessions", "/recorded", "/experts", "/certificates", "/notifications", "/settings"].map((p) => `/learn${p}`);
 const studio = ["", "/courses", "/courses/new", "/sessions", "/poster", "/opportunities", "/offers", "/bookings", "/learners", "/profile", "/verification", "/recommendation", "/notifications", "/finance", "/payments", "/invoices", "/settings"].map((p) => `/studio${p}`);
 const localise = (lang: string, p: string) => (lang === "ar" ? p : p === "/" ? "/en" : `/en${p}`);
 
 const seed = (page: Page, role: string) => page.addInitScript((r) => {
-  if (!localStorage.getItem("nubra.demo.v1")) localStorage.setItem("nubra.demo.v1", JSON.stringify({ role: r, progress: { "a-practical-introduction-to-machine-learning": ["1.1"] }, saved: { courses: ["python-programming"], experts: ["sara-al-harthi"], live: ["generative-ai-in-higher-education"], recorded: ["arabic-nlp-with-artificial-intelligence"] } }));
+  if (!localStorage.getItem("nubra.v1")) localStorage.setItem("nubra.v1", JSON.stringify({ role: r, progress: { "a-practical-introduction-to-machine-learning": ["1.1"] }, saved: { courses: ["python-programming"], experts: ["artificial-intelligence"], live: ["generative-ai-in-higher-education"], recorded: ["arabic-nlp-with-artificial-intelligence"] } }));
 }, role);
 
 for (const lang of ["ar", "en"]) for (const [area, paths, role] of [["public", publicPaths.slice(0, 9), ""], ["more public", publicPaths.slice(9), ""], ["learner", learn, "learner"], ["studio", studio.slice(0, 9), "expert"], ["more studio", studio.slice(9), "expert"]] as const) {

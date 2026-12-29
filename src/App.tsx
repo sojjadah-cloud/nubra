@@ -2,7 +2,7 @@ import { LazyMotion, MotionConfig } from "motion/react";
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Outlet, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { Icon } from "./components/Icon";
-import { DemoStrip, Footer, Header } from "./components/site";
+import { Footer, Header } from "./components/site";
 import { TileSprite } from "./components/Tiles";
 import { Toaster } from "./components/toast";
 import { Skeleton } from "./components/ui";
@@ -49,7 +49,7 @@ function PublicLayout() {
   return (
     <>
       <a className="skip" href="#main">{t("تخطَّ إلى المحتوى", "Skip to content")}</a>
-      <DemoStrip /><Header />
+      <Header />
       <main id="main" tabIndex={-1}><div key={path} className={path === initial.current ? "page" : "page page-enter"}><Suspense fallback={<Skeleton />}><Outlet /></Suspense></div></main>
       <Footer />
     </>

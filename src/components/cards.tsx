@@ -1,11 +1,11 @@
-import { fieldOf, fromPrice, isVerified, rating, recommendation, type Course, type Expert, type LiveSession, type Programme, type Recording } from "../data";
+import { fieldOf, fromPrice, type Consultation, type Course, type LiveSession, type Programme, type Recording } from "../data";
 import { useHydrated } from "../lib/hooks";
 import { useLang, type Tx } from "../lib/i18n";
 import { actions, useStore, type SavedKind } from "../lib/store";
 import { Icon } from "./Icon";
 import { FieldTile } from "./Tiles";
 import { Voiceprint } from "./Wave";
-import { DemoTag, L, Stars } from "./ui";
+import { L, RequestLink } from "./ui";
 import { toast } from "./toast";
 
 export function SaveButton({ kind, id, title, full = false }: { kind: SavedKind; id: string; title: Tx; full?: boolean }) {
@@ -14,25 +14,20 @@ export function SaveButton({ kind, id, title, full = false }: { kind: SavedKind;
   const label = on ? t("محفوظ في قائمتك", "Saved to your list") : t("احفظ في قائمتي", "Save to my list");
   return (
     <button type="button" className={full ? "btn btn-secondary btn-md save" : "icon-btn save"} aria-pressed={on} aria-label={full ? undefined : `${t("حفظ", "Save")}: ${pick(title)}`}
-      onClick={() => { actions.toggleSaved(kind, id, title); toast(on ? t("أُزيل من قائمتك.", "Removed from your list.") : t("حُفظ في هذا المتصفح.", "Saved in this browser.")); }}>
+      onClick={() => { actions.toggleSaved(kind, id, title); toast(on ? t("أُزيل من قائمتك.", "Removed from your list.") : t("حُفظ في قائمتك.", "Saved to your list.")); }}>
       <Icon name="bookmark" size={18} />{full && <span>{label}</span>}
     </button>
   );
 }
-export function ExpertCard({ expert: e }: { expert: Expert }) {
-  const { pick, t, count, money } = useLang();
-  const rec = recommendation(e).earned;
+export function ConsultationCard({ consultation: c }: { consultation: Consultation }) {
+  const { pick, t, money } = useLang();
   return (
-    <article className={rec ? "expert-card rec" : "expert-card"}>
-      <div className="expert-voice"><DemoTag /><Voiceprint seed={e.id} bars={27} /><SaveButton kind="experts" id={e.id} title={e.name} /></div>
+    <article className="expert-card">
+      <div className="expert-voice"><Voiceprint seed={c.id} bars={27} /><SaveButton kind="experts" id={c.id} title={c.title} /></div>
       <div className="expert-body">
-        <h3><L to={`/experts/${e.id}`} className="cover">{pick(e.name)}</L></h3>
-        <p className="dim">{pick(e.title)}</p>
-        <p className="meta"><Stars value={rating(e)} reviews={e.reviews.length} /><span>{pick(e.city)}</span><span>{count("year", e.years)}</span></p>
-        <p className="card-foot">
-          <span className="chips">{isVerified(e) && <span className="tag tag-green"><Icon name="shield" size={14} />{t("توثيق كامل", "Fully verified")}</span>}{rec && <span className="tag tag-gold">{t("موصى به", "Recommended")}</span>}</span>
-          <span className="price">{t("من", "from")} {money(fromPrice(e))}</span>
-        </p>
+        <h3><L to={`/experts/${c.id}`} className="cover">{pick(c.title)}</L></h3>
+        <p className="dim">{pick(c.audience)}</p>
+        <p className="card-foot"><span className="price">{t("من", "from")} {money(fromPrice(c))}</span></p>
       </div>
     </article>
   );
@@ -53,7 +48,7 @@ export function ProgrammeCard({ programme: p, lead = false }: { programme: Progr
   return (
     <article className={lead ? "programme lead-card" : "programme"}>
       <span className="programme-art"><FieldTile field={p.field} /><Voiceprint seed={p.id} bars={lead ? 45 : 25} /></span>
-      <p className="over">{pick(fieldOf(p.field))} <DemoTag /></p>
+      <p className="over">{pick(fieldOf(p.field))}</p>
       <h3><L to={`/courses/${p.id}`} className="cover">{pick(p.title)}</L></h3>
       <p>{pick(p.summary)}</p>
       <ol className="module-list">{p.modules.map((mod, i) => <li key={i}>{pick(mod.title)}</li>)}</ol>
@@ -75,19 +70,20 @@ export function LiveRow({ session: s, summary = false }: { session: LiveSession;
   return (
     <li className="live-row"><FieldTile field={s.field} />
       <div className="live-time"><b>{time(s.time)}</b><small>{t("بتوقيت مسقط", "Muscat time")}</small><LocalTime time={s.time} /></div>
-      <div><p className="over">{pick(fieldOf(s.field))} <DemoTag /></p><h3>{pick(s.title)}</h3>{summary && <p className="dim">{pick(s.summary)}</p>}</div>
+      <div><p className="over">{pick(fieldOf(s.field))}</p><h3>{pick(s.title)}</h3>{summary && <p className="dim">{pick(s.summary)}</p>}</div>
       <p className="meta"><span>{minutes(s.minutes)}</span><span className="price">{money(s.price)}</span></p>
-      <SaveButton kind="live" id={s.id} title={s.title} />
+      <div className="row row-actions live-actions"><SaveButton kind="live" id={s.id} title={s.title} /><RequestLink size="sm" variant="secondary" topic="booking" message={t(`أريد حجز مقعد في جلسة «${s.title.ar}»، ${minutes(s.minutes)}، ${money(s.price)}.`, `I would like a seat in the live session “${s.title.en}”, ${minutes(s.minutes)}, ${money(s.price)}.`)}>{t("اطلب مقعدك", "Request a seat")}</RequestLink></div>
     </li>
   );
 }
 export function RecordingCard({ recording: r }: { recording: Recording }) {
-  const { pick, minutes, money } = useLang();
+  const { pick, t, minutes, money } = useLang();
   return (
     <article className="recording">
       <div className="recording-face"><Voiceprint seed={r.id} bars={33} /><span>{minutes(r.minutes)}</span></div>
-      <div className="recording-body"><p className="over">{pick(fieldOf(r.field))} <DemoTag /></p><h3>{pick(r.title)}</h3>
-        <p className="card-foot"><span className="price">{money(r.price)}</span><SaveButton kind="recorded" id={r.id} title={r.title} /></p></div>
+      <div className="recording-body"><p className="over">{pick(fieldOf(r.field))}</p><h3>{pick(r.title)}</h3>
+        <p className="card-foot"><span className="price">{money(r.price)}</span><SaveButton kind="recorded" id={r.id} title={r.title} /></p>
+        <RequestLink size="sm" variant="secondary" topic="booking" message={t(`أريد محاضرة «${r.title.ar}»، ${minutes(r.minutes)}، ${money(r.price)}.`, `I would like the lecture “${r.title.en}”, ${minutes(r.minutes)}, ${money(r.price)}.`)}>{t("اطلب المحاضرة", "Request the lecture")}</RequestLink></div>
     </article>
   );
 }

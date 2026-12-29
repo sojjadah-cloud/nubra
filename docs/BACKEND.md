@@ -1,6 +1,6 @@
-# What launch still needs
+# Owner notes: what still needs a server
 
-None of this exists yet. The interface marks each one "opens at launch".
+None of this exists yet. Until it does, request buttons prepare a message that the visitor sends to NUBRA on Instagram, and the team arranges booking, payment, and verification by hand.
 
 | Capability | Needs | Interface waiting for it |
 |---|---|---|

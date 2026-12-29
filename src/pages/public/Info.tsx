@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { Icon } from "../../components/Icon";
 import { SearchForm } from "../../components/site";
 import { toast } from "../../components/toast";
-import { Accordion, Button, ButtonLink, Counter, Input, L, PageHead, Reveal, SectionHead, Select, Textarea } from "../../components/ui";
+import { Accordion, Button, ButtonLink, Counter, Input, L, PageHead, Reveal, SectionHead, Select, Textarea, type Topic } from "../../components/ui";
 import { courses, fields } from "../../data";
 import { faq, trustRules } from "../../data/rules";
 import { useLang, withLang } from "../../lib/i18n";
@@ -23,7 +23,7 @@ export function About() {
       <section className="band band-cream"><div className="wrap"><h2>{t("ما الذي نلتزم به", "What we commit to")}</h2>
         <Reveal as="ul" className="commit" stagger><li><h3>{t("لغتان بجودة واحدة", "Two languages, one quality")}</h3><p>{t("العربية والإنجليزية تُكتبان معًا، ولا تكون إحداهما ترجمة لاحقة.", "Arabic and English are written together. Neither is an afterthought translation.")}</p></li>
           <li><h3>{t("توثيق واضح", "Verification you can read")}</h3><p>{t("نقول ما الذي تحققنا منه تحديدًا: الهوية أو المؤهل أو الخبرة.", "We state exactly what was checked: identity, qualification, or experience.")}</p></li>
-          <li><h3>{t("عُمان أولًا", "Oman first")}</h3><p>{t("التوقيت والعملة وحاجات السوق العُماني هي نقطة البداية.", "Muscat time, the Omani rial, and local market needs are the starting point.")}</p></li></Reveal></div></section>
+          <li><h3>{t("عُمان أولًا", "Oman first")}</h3><p>{t("من حاجات السوق العُماني نبدأ، ونصل إليك بعملتك أينما كنت.", "We start from the needs of the Omani market and reach you in your own currency.")}</p></li></Reveal></div></section>
       <section className="band"><div className="wrap figures"><div><p className="big-figure"><Counter value={courses.length} /></p><p>{t("عنوان دورة في الكتالوج", "course titles in the catalogue")}</p></div><div><p className="big-figure"><Counter value={fields.length} /></p><p>{t("مجالًا أكاديميًا ومهنيًا", "academic and professional fields")}</p></div><div><p className="big-figure"><Counter value={2} /></p><p>{t("لغتان كاملتان", "complete languages")}</p></div></div></section>
     </>
   );
@@ -46,7 +46,7 @@ export function Faq() {
   const groups = [["platform", t("المنصة", "The platform")], ["learners", t("للمتعلمين", "For learners")], ["experts", t("للخبراء والمؤسسات", "For experts and organisations")]] as const;
   return (
     <>
-      <Seo title={t("الأسئلة الشائعة", "FAQ")} description={t("إجابات عن حالة المنصة والمدفوعات والشهادات والتحقق.", "Answers on platform status, payments, certificates, and verification.")} />
+      <Seo title={t("الأسئلة الشائعة", "FAQ")} description={t("إجابات عن الحجز والعملات والمدفوعات والشهادات والتحقق.", "Answers on booking, currencies, payments, certificates, and verification.")} />
       <PageHead title={t("الأسئلة الشائعة", "Frequently asked questions")} trail={[{ label: t("الأسئلة الشائعة", "FAQ") }]} />
       <div className="wrap page-body">{groups.map(([id, name]) => <section key={id} className="split block"><h2>{name}</h2><Accordion items={faq.filter((f) => f.group === id).map((f) => ({ q: pick(f.q), a: pick(f.a) }))} /></section>)}
         <p className="lead">{t("لم تجد إجابتك؟", "Did not find your answer?")} <L to="/contact">{t("تواصل معنا", "Contact us")}</L></p></div>
@@ -55,13 +55,16 @@ export function Faq() {
 }
 export function Contact() {
   const { t } = useLang();
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState<Topic | "">("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [ready, setReady] = useState("");
   const form = useRef<HTMLFormElement>(null);
-  const topics = [t("سؤال عن المنصة", "A question about the platform"), t("الانضمام خبيرًا", "Joining as an expert"), t("طلب مؤسسة", "An organisation request"), t("مشكلة في الموقع", "A problem with the site")];
+  const topics: Record<Topic, string> = { booking: t("حجز دورة أو جلسة أو استشارة", "Booking a course, session, or consultation"), question: t("سؤال عن المنصة", "A question about the platform"), join: t("الانضمام خبيرًا", "Joining as an expert"), organisation: t("طلب مؤسسة", "An organisation request"), problem: t("مشكلة في الموقع", "A problem with the site") };
+  /* Request buttons across the site arrive here with the topic and message filled in. */
+  const given = useLocation().state as { topic?: Topic; message?: string } | null;
+  useEffect(() => { if (given?.topic) setTopic(given.topic); if (given?.message) setMessage(given.message); }, [given]);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
@@ -70,21 +73,21 @@ export function Contact() {
     if (message.trim().length < 10) next.message = t("اكتب رسالة من ١٠ أحرف على الأقل.", "Write a message of at least 10 characters.");
     setErrors(next);
     if (Object.keys(next).length) { requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()); return; }
-    const text = `${topic}\n${name.trim()}\n\n${message.trim()}`;
+    const text = `${topics[topic as Topic]}\n${name.trim()}\n\n${message.trim()}`;
     setReady(text);
     try { await navigator.clipboard.writeText(text); toast(t("نُسخت الرسالة.", "Message copied.")); } catch { toast(t("تعذّر النسخ التلقائي. انسخ النص من المربع.", "Automatic copy failed. Copy the text from the box.")); }
   };
   return (
     <>
       <Seo title={t("تواصل معنا", "Contact")} description={t("تواصل مع فريق نُبرا.", "Get in touch with the NUBRA team.")} />
-      <PageHead title={t("تواصل معنا", "Contact")} lead={t("نستقبل الرسائل حاليًا على إنستغرام. اكتب رسالتك هنا وسننسخها لك جاهزة للإرسال.", "We currently take messages on Instagram. Write yours here and we will copy it, ready to send.")} trail={[{ label: t("تواصل معنا", "Contact") }]} />
+      <PageHead title={t("تواصل معنا", "Contact")} lead={t("نتحدث معك على إنستغرام. اكتب رسالتك هنا، انسخها، ثم أرسلها إلينا هناك.", "We talk with you on Instagram. Write your message here, copy it, then send it to us there.")} trail={[{ label: t("تواصل معنا", "Contact") }]} />
       <div className="wrap page-body contact">
         <form ref={form} noValidate onSubmit={submit} className="form">
-          <Select label={t("الموضوع", "Topic")} value={topic} error={errors.topic} onChange={(e) => setTopic(e.target.value)}><option value="">{t("اختر", "Choose")}</option>{topics.map((x) => <option key={x}>{x}</option>)}</Select>
+          <Select label={t("الموضوع", "Topic")} value={topic} error={errors.topic} onChange={(e) => setTopic(e.target.value as Topic)}><option value="">{t("اختر", "Choose")}</option>{Object.entries(topics).map(([k, x]) => <option key={k} value={k}>{x}</option>)}</Select>
           <Input label={t("الاسم", "Name")} autoComplete="name" value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
           <Textarea label={t("الرسالة", "Message")} rows={6} value={message} error={errors.message} onChange={(e) => setMessage(e.target.value)} />
           <Button type="submit" size="lg" icon="copy">{t("انسخ الرسالة", "Copy the message")}</Button>
-          {ready && <div className="ready" role="status"><h2>{t("رسالتك جاهزة، ولم تُرسل بعد", "Your message is ready, but not sent yet")}</h2><pre>{ready}</pre><a className="btn btn-secondary btn-md" href="https://www.instagram.com/nubra.intl" target="_blank" rel="noopener"><span>{t("افتح إنستغرام وألصقها", "Open Instagram and paste it")}</span><Icon name="arrow" size={18} /></a></div>}
+          {ready && <div className="ready" role="status"><h2>{t("رسالتك جاهزة. بقي أن ترسلها", "Your message is ready. One step left: send it")}</h2><pre>{ready}</pre><a className="btn btn-secondary btn-md" href="https://www.instagram.com/nubra.intl" target="_blank" rel="noopener"><span>{t("افتح إنستغرام وألصقها", "Open Instagram and paste it")}</span><Icon name="arrow" size={18} /></a></div>}
         </form>
         <aside className="side-note"><h2>{t("حسابنا", "Our account")}</h2><p><a href="https://www.instagram.com/nubra.intl" target="_blank" rel="noopener" dir="ltr">Instagram @nubra.intl</a></p><p className="dim">{t("ربما تجد إجابتك في", "Your answer may already be in the")} <L to="/faq">{t("الأسئلة الشائعة", "FAQ")}</L>.</p></aside>
       </div>
@@ -99,9 +102,9 @@ export function Workspace() {
   return (
     <>
       <Seo title={t("مساحتي", "My workspace")} noindex />
-      <PageHead title={t("أي مساحة تريد أن تفتح؟", "Which workspace do you want to open?")} lead={t("لا يوجد تسجيل دخول في نسخة العرض. ما تكتبه يُحفظ في هذا المتصفح فقط.", "The showcase has no sign-in. What you enter is saved in this browser only.")} trail={[{ label: t("مساحتي", "My workspace") }]} />
+      <PageHead title={t("أي مساحة تريد أن تفتح؟", "Which workspace do you want to open?")} lead={t("ابدأ مباشرة بلا حساب. ما تحفظه يبقى على هذا الجهاز وحده.", "Start right away, with no account. What you save stays on this device only.")} trail={[{ label: t("مساحتي", "My workspace") }]} />
       <div className="wrap page-body doors">
-        <button type="button" onClick={() => open("learner")}><Icon name="book" size={30} /><b>{t("مساحة المتعلم", "Learner workspace")}</b><span>{t("دوراتك وتقدمك وجلساتك والخبراء الذين حفظتهم.", "Your courses, progress, sessions, and saved experts.")}</span><Icon name="arrow" /></button>
+        <button type="button" onClick={() => open("learner")}><Icon name="book" size={30} /><b>{t("مساحة المتعلم", "Learner workspace")}</b><span>{t("دوراتك وتقدمك وجلساتك والاستشارات التي حفظتها.", "Your courses, progress, sessions, and saved consultations.")}</span><Icon name="arrow" /></button>
         <button type="button" onClick={() => open("expert")}><Icon name="briefcase" size={30} /><b>{t("استوديو الخبير", "Expert studio")}</b><span>{t("إنشاء الدورات والعروض والتحقق والمالية.", "Course creation, proposals, verification, and finance.")}</span><Icon name="arrow" /></button>
       </div>
     </>

@@ -24,6 +24,8 @@ for (const [file, url] of [["dist/404.html", "/not-found"], ["dist/en/404.html",
   await writeFile(file, (await readFile(file, "utf8")).replace('<div id="root">', '<div id="root" data-fresh="1">').replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, ""));
 }
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((u) => `<url><loc>${site}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+const { updated, currencies } = JSON.parse(await readFile("src/data/countries.json", "utf8"));
+await writeFile("dist/rates.json", JSON.stringify({ updated, rates: Object.fromEntries(Object.entries(currencies).map(([code, c]) => [code, c.rate])) }));
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 for (const name of await readdir("dist/assets")) if (/\.(js|css)$/.test(name)) {
   const body = await readFile(join("dist/assets", name));

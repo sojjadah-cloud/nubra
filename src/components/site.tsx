@@ -6,8 +6,11 @@ import { useLocation, useNavigate } from "react-router";
 import { courses, fieldOf, fields } from "../data";
 import { useDismiss, useQuery } from "../lib/hooks";
 import { useLang, usePath, withLang } from "../lib/i18n";
-import { searchCourses, searchExperts, searchLive, searchProgrammes, searchRecordings } from "../lib/search";
+import { searchConsultations, searchCourses, searchLive, searchProgrammes, searchRecordings } from "../lib/search";
+import { countries, currencies, detectCountry, findCountry } from "../lib/currency";
+import { actions, getState, useStore } from "../lib/store";
 import { Icon, type IconName } from "./Icon";
+import { toast } from "./toast";
 import { ButtonLink, L, Modal, NL } from "./ui";
 
 export function Brand({ light = false }: { light?: boolean }) {
@@ -27,9 +30,24 @@ export function LangSwitch() {
     }}><Icon name="globe" size={18} /><span>{lang === "ar" ? "English" : "العربية"}</span></a>
   );
 }
-export function DemoStrip() {
-  const { t } = useLang();
-  return <div className="strip"><div className="wrap"><p><b>{t("نسخة عرض.", "Showcase.")}</b> {t("الخبراء والجلسات أمثلة تجريبية، ولا تُنفّذ هنا حجوزات أو مدفوعات.", "Experts and sessions are demo examples. No bookings or payments happen here.")} <L to="/faq">{t("ما الذي يعمل الآن؟", "What works today?")}</L></p></div></div>;
+/** Country chooser. A native select, so it works with every keyboard, reader, and phone. */
+export function CountrySwitch({ full = false }: { full?: boolean }) {
+  const { t, lang, country, currency, currencySign } = useLang();
+  const { settings } = useStore();
+  const change = (id: string) => {
+    actions.saveSettings({ ...getState().settings, country: id });
+    const c = findCountry(id) ?? detectCountry();
+    toast(t(`الأسعار الآن: ${currencies[c.currency].ar}.`, `Prices now in: ${currencies[c.currency].en}.`));
+  };
+  return (
+    <span className={full ? "country country-full" : "country"}>
+      <span aria-hidden="true">{full && <>{findCountry(country)![lang]} · </>}{currencySign}<Icon name="down" size={14} /></span>
+      <select aria-label={t("الدولة والعملة", "Country and currency")} value={settings.country && findCountry(settings.country) ? settings.country : ""} onChange={(e) => change(e.target.value)}>
+        <option value="">{t(`تلقائي حسب جهازك (${currencies[currency].ar})`, `Automatic, from your device (${currency})`)}</option>
+        {countries.map((c) => <option key={c.id} value={c.id}>{t(`${c.ar} · ${currencies[c.currency].ar}`, `${c.en} · ${c.currency}`)}</option>)}
+      </select>
+    </span>
+  );
 }
 
 /* ---------- search ---------- */
@@ -44,7 +62,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   const box = useRef<HTMLUListElement>(null);
   const { hits, total } = useMemo(() => {
     if (!query.trim()) return { hits: fields.slice().sort((a, b) => b.count - a.count).slice(0, 5).map((f): Hit => ({ to: `/courses?field=${f.id}`, title: f[lang], sub: t(`${n(f.count)} عنوانًا في الكتالوج`, `${f.count} titles in the catalogue`), icon: "grid" })), total: 0 };
-    const ex = searchExperts(query).slice(0, 3).map((e): Hit => ({ to: `/experts/${e.id}`, title: pick(e.name), sub: pick(e.title), icon: "user" }));
+    const ex = searchConsultations(query).slice(0, 3).map((c): Hit => ({ to: `/experts/${c.id}`, title: pick(c.title), sub: t("استشارات ومحاضرات", "Consultations and lectures"), icon: "user" }));
     const pr = searchProgrammes(query).slice(0, 2).map((p): Hit => ({ to: `/courses/${p.id}`, title: pick(p.title), sub: t("دورة منظمة", "Structured course"), icon: "book" }));
     const lv = searchLive(query).slice(0, 2).map((s): Hit => ({ to: "/live", title: pick(s.title), sub: t("جلسة مباشرة", "Live session"), icon: "live" }));
     const rc = searchRecordings(query).slice(0, 2).map((s): Hit => ({ to: "/recorded", title: pick(s.title), sub: t("محاضرة مسجلة", "Recorded lecture"), icon: "play" }));
@@ -62,7 +80,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       <div className="palette">
         <div className="palette-input"><Icon name="search" />
           <input autoFocus type="search" value={text} onChange={(e) => setText(e.target.value)} role="combobox" aria-expanded="true" aria-controls={listId} aria-autocomplete="list" aria-activedescendant={hits.length ? `${listId}-${active}` : undefined}
-            aria-label={t("ابحث عن دورة أو خبير", "Search courses and experts")} placeholder={t("دورة، خبير، أو تخصص", "A course, expert, or field")}
+            aria-label={t("ابحث عن دورة أو استشارة", "Search courses and consultations")} placeholder={t("دورة، استشارة، أو تخصص", "A course, consultation, or field")}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(hits.length - 1, a + 1)); }
               if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
@@ -95,7 +113,7 @@ export function SearchForm({ to = "/explore", autoValue = "", onLive }: { to?: s
   return (
     <form className="search-form" role="search" action={withLang(lang, to)} onSubmit={(e) => { e.preventDefault(); if (!onLive) navigate(withLang(lang, `${to}?q=${encodeURIComponent((input.current?.value ?? text).trim())}`)); }}>
       <Icon name="search" />
-      <input ref={input} name="q" type="search" value={text} aria-label={t("ابحث عن دورة أو خبير", "Search courses and experts")} placeholder={t("دورة أو خبير أو مجال", "Course, expert, or field")} onChange={(e) => { setText(e.target.value); onLive?.(e.target.value); }} />
+      <input ref={input} name="q" type="search" value={text} aria-label={t("ابحث عن دورة أو استشارة", "Search courses and consultations")} placeholder={t("دورة أو استشارة أو مجال", "Course, consultation, or field")} onChange={(e) => { setText(e.target.value); onLive?.(e.target.value); }} />
       {!onLive && <button className="btn btn-primary btn-md">{t("ابحث", "Search")}</button>}
     </form>
   );
@@ -110,7 +128,7 @@ const formats = [
   { to: "/courses", icon: "book", ar: "الدورات", en: "Courses", subAr: "الكتالوج والدورات المنظمة", subEn: "Catalogue and structured courses" },
   { to: "/live", icon: "live", ar: "الجلسات المباشرة", en: "Live sessions", subAr: "محاضرات تفاعلية بتوقيت مسقط", subEn: "Interactive lectures, Muscat time" },
   { to: "/recorded", icon: "play", ar: "المحاضرات المسجلة", en: "Recorded lectures", subAr: "شاهد في وقتك", subEn: "Watch in your own time" },
-  { to: "/experts", icon: "user", ar: "الخبراء", en: "Experts", subAr: "أكاديميون ومهنيون", subEn: "Academics and professionals" },
+  { to: "/experts", icon: "user", ar: "الاستشارات", en: "Consultations", subAr: "جلسة خاصة لك أو لفريقك", subEn: "A private session for you or your team" },
 ] as const;
 function MegaMenu() {
   const { t, lang, n } = useLang();
@@ -140,7 +158,7 @@ function MegaMenu() {
     </div>
   );
 }
-const mainNav = [["/courses", "الدورات", "Courses"], ["/experts", "الخبراء", "Experts"], ["/live", "الجلسات", "Sessions"], ["/organisations", "للمؤسسات", "Organisations"], ["/about", "عن نُبرا", "About"]] as const;
+const mainNav = [["/courses", "الدورات", "Courses"], ["/experts", "الاستشارات", "Consultations"], ["/live", "الجلسات", "Sessions"], ["/organisations", "للمؤسسات", "Organisations"], ["/about", "عن نُبرا", "About"]] as const;
 
 function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLang();
@@ -151,10 +169,10 @@ function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Modal open={open} onClose={onClose} title={t("القائمة", "Menu")} side>
       <nav className="drawer-nav" aria-label={t("القائمة", "Menu")}>
-        {group(t("تعلّم", "Learn"), [["/explore", "استكشف", "Explore"], ["/courses", "الدورات", "Courses"], ["/experts", "الخبراء", "Experts"], ["/live", "الجلسات المباشرة", "Live sessions"], ["/recorded", "المحاضرات المسجلة", "Recorded lectures"]])}
+        {group(t("تعلّم", "Learn"), [["/explore", "استكشف", "Explore"], ["/courses", "الدورات", "Courses"], ["/experts", "الاستشارات", "Consultations"], ["/live", "الجلسات المباشرة", "Live sessions"], ["/recorded", "المحاضرات المسجلة", "Recorded lectures"]])}
         {group(t("مساحات العمل", "Workspaces"), [["/learn", "تعلّمي", "My learning"], ["/studio", "استوديو الخبير", "Expert studio"], ["/organisations", "للمؤسسات", "For organisations"]])}
         {group(t("نُبرا", "NUBRA"), [["/about", "عن نُبرا", "About"], ["/trust", "الثقة والحماية", "Trust & safety"], ["/faq", "الأسئلة الشائعة", "FAQ"], ["/contact", "تواصل معنا", "Contact"]])}
-        <LangSwitch />
+        <CountrySwitch full /><LangSwitch />
       </nav>
     </Modal>
   );
@@ -179,7 +197,7 @@ export function Header() {
         </nav>
         <div className="header-tools">
           <button type="button" className="icon-btn" onClick={() => setSearch(true)} aria-label={t("بحث", "Search")} aria-keyshortcuts="Control+K Meta+K"><Icon name="search" /></button>
-          <LangSwitch />
+          <CountrySwitch /><LangSwitch />
           <ButtonLink to="/workspace" size="sm" className="header-cta">{t("مساحتي", "My workspace")}</ButtonLink>
           <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(true)} aria-label={t("القائمة", "Menu")}><Icon name="menu" /></button>
         </div>
@@ -197,17 +215,18 @@ export function Header() {
   );
 }
 export function Footer() {
-  const { t, n } = useLang();
+  const { t, n, currency } = useLang();
   const col = (title: string, items: (readonly [string, string, string])[]) => <nav aria-label={title}><h2>{title}</h2><ul>{items.map(([to, ar, en]) => <li key={to}><L to={to}>{t(ar, en)}</L></li>)}</ul></nav>;
   return (
     <footer className="site-footer"><TileStrip /><div className="wrap">
       <div className="footer-top">
         <div><Brand light /><p className="footer-line">{t("للخبرةِ صوتٌ يُسمَع", "Where Expertise Finds Its Voice")}</p><p>{t("منصة خبرة أكاديمية ومهنية، عُمان أولًا.", "An academic and professional expertise platform, Oman first.")}</p></div>
-        {col(t("استكشف", "Explore"), [["/courses", `الدورات (${n(courses.length)})`, `Courses (${courses.length})`], ["/experts", "الخبراء", "Experts"], ["/live", "الجلسات المباشرة", "Live sessions"], ["/recorded", "المحاضرات المسجلة", "Recorded lectures"]])}
+        {col(t("استكشف", "Explore"), [["/courses", `الدورات (${n(courses.length)})`, `Courses (${courses.length})`], ["/experts", "الاستشارات", "Consultations"], ["/live", "الجلسات المباشرة", "Live sessions"], ["/recorded", "المحاضرات المسجلة", "Recorded lectures"]])}
         {col(t("مساحات العمل", "Workspaces"), [["/learn", "تعلّمي", "My learning"], ["/studio", "استوديو الخبير", "Expert studio"], ["/studio/verification", "التحقق الأكاديمي", "Academic verification"], ["/organisations", "للمؤسسات", "For organisations"]])}
         {col(t("نُبرا", "NUBRA"), [["/about", "عن نُبرا", "About"], ["/trust", "الثقة والحماية", "Trust & safety"], ["/faq", "الأسئلة الشائعة", "FAQ"], ["/contact", "تواصل معنا", "Contact"]])}
       </div>
-      <div className="footer-end"><p>{t("نسخة عرض ببيانات تجريبية موسومة، ليست إطلاقًا عامًا بعد.", "A showcase with labelled demo data, not a public launch yet.")}</p><a href="https://www.instagram.com/nubra.intl" rel="noopener" target="_blank" dir="ltr">Instagram @nubra.intl</a></div>
+      <p className="footer-money"><CountrySwitch full />{currency !== "OMR" && <span>{t("محوّلة من الريال العُماني بسعر صرف تقريبي.", "Converted from Omani rials at an approximate rate.")} <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></span>}</p>
+      <div className="footer-end"><p>NUBRA نُبرا، {t("مسقط، سلطنة عُمان", "Muscat, Sultanate of Oman")}</p><a href="https://www.instagram.com/nubra.intl" rel="noopener" target="_blank" dir="ltr">Instagram @nubra.intl</a></div>
     </div></footer>
   );
 }
